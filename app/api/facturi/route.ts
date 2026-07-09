@@ -23,7 +23,7 @@ export async function GET(): Promise<Response> {
 
 const PatchSchema = z.object({
   id: z.string(),
-  dataIncasarii: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Dată ISO în formatul YYYY-MM-DD').nullable(),
+  dataIncasarii: z.iso.date().nullable(),
 });
 
 export async function PATCH(cerere: Request): Promise<Response> {
