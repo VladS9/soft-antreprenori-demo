@@ -7,7 +7,7 @@ export async function GET(): Promise<Response> {
     const nume = new Set<string>();
     for (const f of citesteFacturi()) if (f.proiect) nume.add(f.proiect);
     for (const c of citesteCheltuieli()) nume.add(c.proiect);
-    return NextResponse.json({ proiecte: Array.from(nume).sort() });
+    return NextResponse.json({ proiecte: Array.from(nume).sort((a, b) => a.localeCompare(b, 'ro')) });
   } catch (e) {
     return NextResponse.json(
       { eroare: e instanceof Error ? e.message : 'Citirea proiectelor a eșuat' },

@@ -37,5 +37,5 @@ export function peProiecte(facturi: FacturaEmisa[], cheltuieli: Cheltuiala[]): P
         marja: t.venituri === 0 ? null : Math.round((profit / t.venituri) * 1000) / 10,
       };
     })
-    .sort((a, b) => (a.proiect < b.proiect ? -1 : 1));
+    .sort((a, b) => a.proiect.localeCompare(b.proiect, 'ro'));
 }

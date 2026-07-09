@@ -151,15 +151,19 @@ export default function Proiecte() {
               const cheltuieliProiect = (cheltuieli ?? []).filter((c) => c.proiect === r.proiect);
               return (
                 <Fragment key={r.proiect}>
-                  <tr
-                    className="rand-proiect"
-                    onClick={() => {
-                      setDeschis(eDeschis ? null : r.proiect);
-                      setForm({ ...FORM_GOL, data: azi() });
-                    }}
-                  >
+                  <tr className="rand-proiect">
                     <td>
-                      {eDeschis ? '▾' : '▸'} {r.proiect}
+                      <button
+                        type="button"
+                        className="expand"
+                        aria-expanded={eDeschis}
+                        onClick={() => {
+                          setDeschis(eDeschis ? null : r.proiect);
+                          setForm({ ...FORM_GOL, data: azi() });
+                        }}
+                      >
+                        {eDeschis ? '▾' : '▸'} {r.proiect}
+                      </button>
                     </td>
                     <td className="num">{r.venituri.toFixed(2)}</td>
                     <td className="num">{r.cheltuieli.toFixed(2)}</td>

@@ -23,8 +23,8 @@ export async function GET(): Promise<Response> {
 }
 
 const PostSchema = z.object({
-  proiect: z.string().min(1),
-  descriere: z.string().min(1),
+  proiect: z.string().trim().min(1),
+  descriere: z.string().trim().min(1),
   furnizor: z.string().nullable(),
   suma: z.number().positive(),
   data: z.iso.date(),

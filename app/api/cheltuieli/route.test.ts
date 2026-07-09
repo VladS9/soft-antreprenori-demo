@@ -58,6 +58,12 @@ describe('POST /api/cheltuieli', () => {
     expect((await (await GET()).json()).cheltuieli).toHaveLength(1);
   });
 
+  it('proiect cu spații în plus → salvat trimmed', async () => {
+    const raspuns = await POST(cerere('POST', { ...bodyValid, proiect: '  Amenajare  ' }));
+    expect(raspuns.status).toBe(201);
+    expect((await raspuns.json()).cheltuiala.proiect).toBe('Amenajare');
+  });
+
   it.each([
     ['sumă zero', { ...bodyValid, suma: 0 }],
     ['sumă negativă', { ...bodyValid, suma: -5 }],

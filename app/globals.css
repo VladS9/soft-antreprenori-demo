@@ -674,9 +674,6 @@ h1 {
 }
 
 /* Proiecte: rândul expandabil și formularul de cheltuieli. */
-.rand-proiect {
-  cursor: pointer;
-}
 
 .titlu-detaliu {
   font-size: 13px;
