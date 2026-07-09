@@ -1,0 +1,87 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { salveazaCheltuiala } from '../../../lib/server/cheltuieli-stocate';
+import { DELETE, GET, POST } from './route';
+
+const bodyValid = {
+  proiect: 'Amenajare Popescu',
+  descriere: 'Gresie',
+  furnizor: 'DEDEMAN SRL',
+  suma: 350.5,
+  data: '2026-07-09',
+};
+
+function cerere(metoda: string, body: unknown): Request {
+  return new Request('http://test/api/cheltuieli', {
+    method: metoda,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+let dosar: string;
+let cale: string;
+
+beforeEach(() => {
+  dosar = mkdtempSync(join(tmpdir(), 'api-cheltuieli-test-'));
+  cale = join(dosar, 'cheltuieli.json');
+  process.env.CALE_CHELTUIELI = cale;
+});
+
+afterEach(() => {
+  rmSync(dosar, { recursive: true, force: true });
+  delete process.env.CALE_CHELTUIELI;
+});
+
+describe('GET /api/cheltuieli', () => {
+  it('fără cheltuieli → listă goală', async () => {
+    const raspuns = await GET();
+    expect(raspuns.status).toBe(200);
+    expect(await raspuns.json()).toEqual({ cheltuieli: [] });
+  });
+
+  it('fișier corupt → 500 cu mesaj', async () => {
+    writeFileSync(cale, 'nu e json', 'utf-8');
+    const raspuns = await GET();
+    expect(raspuns.status).toBe(500);
+    expect((await raspuns.json()).eroare).toBeTruthy();
+  });
+});
+
+describe('POST /api/cheltuieli', () => {
+  it('cheltuială validă → 201 și persistată', async () => {
+    const raspuns = await POST(cerere('POST', bodyValid));
+    expect(raspuns.status).toBe(201);
+    expect((await raspuns.json()).cheltuiala.id).toBeTruthy();
+    expect((await (await GET()).json()).cheltuieli).toHaveLength(1);
+  });
+
+  it.each([
+    ['sumă zero', { ...bodyValid, suma: 0 }],
+    ['sumă negativă', { ...bodyValid, suma: -5 }],
+    ['proiect gol', { ...bodyValid, proiect: '' }],
+    ['descriere goală', { ...bodyValid, descriere: '' }],
+    ['dată invalidă', { ...bodyValid, data: '2026-13-99' }],
+  ])('%s → 400', async (_nume, body) => {
+    expect((await POST(cerere('POST', body))).status).toBe(400);
+  });
+});
+
+describe('DELETE /api/cheltuieli', () => {
+  it('șterge cheltuiala', async () => {
+    const salvata = salveazaCheltuiala(bodyValid);
+    const raspuns = await DELETE(cerere('DELETE', { id: salvata.id }));
+    expect(raspuns.status).toBe(200);
+    expect((await (await GET()).json()).cheltuieli).toEqual([]);
+  });
+
+  it('id inexistent → 404', async () => {
+    expect((await DELETE(cerere('DELETE', { id: 'nu-exista' }))).status).toBe(404);
+  });
+
+  it('body invalid → 400', async () => {
+    expect((await DELETE(cerere('DELETE', { gresit: true }))).status).toBe(400);
+  });
+});
