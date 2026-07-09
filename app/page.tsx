@@ -79,7 +79,6 @@ export default function Emitere() {
   useEffect(() => {
     fetch('/api/proiecte')
       .then((r) => r.json())
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       .then((body) => setProiecte(body.proiecte ?? []))
       .catch(() => {}); // autocomplete-ul e opțional; fără el formularul merge
   }, []);
