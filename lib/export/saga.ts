@@ -15,7 +15,7 @@ function escapeXml(s: string): string {
     .replace(/"/g, '&quot;');
 }
 
-function dataSaga(iso: string | null): string {
+export function dataSaga(iso: string | null): string {
   if (!iso) return '';
   const [an, luna, zi] = iso.split('-');
   return `${zi}.${luna}.${an}`;
