@@ -92,4 +92,10 @@ describe('PATCH /api/facturi', () => {
     const raspuns = await PATCH(cererePatch({ gresit: true }));
     expect(raspuns.status).toBe(400);
   });
+
+  it('dataIncasarii care nu e dată ISO → 400', async () => {
+    const emisa = salveazaFactura(facturaTest);
+    const raspuns = await PATCH(cererePatch({ id: emisa.id, dataIncasarii: '' }));
+    expect(raspuns.status).toBe(400);
+  });
 });
