@@ -600,3 +600,75 @@ h1 {
     background: white;
   }
 }
+
+/* Cash-flow: cifrele mari și graficul pe luni, în același registru vizual. */
+.cifre-cash {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.cifra {
+  flex: 1;
+  min-width: 150px;
+  background: var(--coala);
+  border: 1px solid var(--linie-tare);
+  padding: 14px 16px;
+}
+
+.cifra .eticheta {
+  display: block;
+  font-size: 13px;
+  color: var(--cerneala-slaba);
+  margin-bottom: 4px;
+}
+
+.cifra strong {
+  font-family: var(--font-mono, monospace);
+  font-size: 22px;
+  color: var(--verde-registru);
+}
+
+.grafic-luni {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  height: 160px;
+  padding: 12px 16px;
+  margin-bottom: 24px;
+  background: var(--coala);
+  border: 1px solid var(--linie-tare);
+  overflow-x: auto;
+}
+
+.coloana-luna {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+}
+
+.coloana-luna .bare {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  flex: 1;
+}
+
+.bara {
+  width: 22px;
+  background: var(--linie-tare);
+  min-height: 2px;
+}
+
+.bara.incasata {
+  background: var(--verde-registru);
+}
+
+.eticheta-luna {
+  font-size: 12px;
+  color: var(--cerneala-slaba);
+  white-space: nowrap;
+}

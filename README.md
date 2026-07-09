@@ -13,6 +13,9 @@ validare, model de facturi și integrare ANAF.
 - Validări la fiecare tastă (CUI, aritmetică, cote istorice)
 - Descarcă XML e-Factura (UBL / CIUS-RO) de urcat manual în SPV
 - Printează / salvează PDF din browser
+- Facturile emise se salvează pe server (`date/facturi.json`)
+- Pagina `/cash-flow`: total emis / încasat / de încasat, grafic pe luni,
+  marcarea încasărilor pe facturi
 
 ## Pornire
 
@@ -32,7 +35,6 @@ e-Factura fără pierderi.
 
 ## Urmează (din spec)
 
-- Cash-flow: total emis, încasat/de încasat, grafice
 - Profitabilitate pe proiect (venituri minus cheltuieli)
 - Pachet lunar pentru contabil (Saga XML — generatorul există deja în lib/export)
 - Trimitere automată în SPV (certificat digital + OAuth ANAF)

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import type { FacturaExtrasa, LinieFactura } from '../lib/types';
 import { valideazaFactura } from '../lib/validation/facturi';
 
@@ -69,6 +70,7 @@ export default function Emitere() {
 
   useEffect(() => {
     const salvata = localStorage.getItem('firma-mea');
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (salvata) setFirmaMea(JSON.parse(salvata));
   }, []);
 
@@ -160,7 +162,8 @@ export default function Emitere() {
         <h1>Facturare</h1>
         <p className="descriere">
           Completezi datele, aplicația calculează totalurile și îți dă XML-ul e-Factura de urcat
-          în SPV. Datele firmei tale rămân salvate în browserul tău.
+          în SPV. Datele firmei tale rămân salvate în browserul tău.{' '}
+          <Link href="/cash-flow">Vezi cash-flow →</Link>
         </p>
       </header>
 

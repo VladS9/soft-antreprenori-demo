@@ -1,0 +1,159 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import type { FacturaEmisa } from '../../lib/types';
+import { esteRestanta, peLuni, totaluri } from '../../lib/cash-flow';
+
+function azi(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export default function CashFlow() {
+  const [facturi, setFacturi] = useState<FacturaEmisa[] | null>(null);
+  const [eroare, setEroare] = useState<string | null>(null);
+
+  async function incarca() {
+    try {
+      const r = await fetch('/api/facturi');
+      const body = await r.json();
+      if (!r.ok) {
+        setEroare(body.eroare);
+        return;
+      }
+      setEroare(null);
+      setFacturi(body.facturi);
+    } catch {
+      setEroare('Nu s-a putut contacta serverul. Încearcă din nou.');
+    }
+  }
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    incarca();
+  }, []);
+
+  async function marcheaza(id: string, dataIncasarii: string | null) {
+    try {
+      const r = await fetch('/api/facturi', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, dataIncasarii }),
+      });
+      if (!r.ok) {
+        setEroare((await r.json()).eroare);
+        return;
+      }
+      await incarca();
+    } catch {
+      setEroare('Nu s-a putut contacta serverul. Încearcă din nou.');
+    }
+  }
+
+  const t = totaluri(facturi ?? []);
+  const luni = peLuni(facturi ?? []);
+  const maxim = Math.max(...luni.map((l) => l.emis), 1);
+  const dataAzi = azi();
+
+  return (
+    <main className="container">
+      <header className="antet">
+        <h1>Cash-flow</h1>
+        <p className="descriere">
+          Ce ai emis, ce ai încasat și ce mai ai de încasat. Marchează încasările pe măsură ce
+          intră banii. <Link href="/">← Înapoi la emitere</Link>
+        </p>
+      </header>
+
+      {eroare && <p className="avertisment">{eroare}</p>}
+
+      <div className="cifre-cash">
+        <div className="cifra">
+          <span className="eticheta">Total emis</span>
+          <strong>{t.emis.toFixed(2)} RON</strong>
+        </div>
+        <div className="cifra">
+          <span className="eticheta">Încasat</span>
+          <strong>{t.incasat.toFixed(2)} RON</strong>
+        </div>
+        <div className="cifra">
+          <span className="eticheta">De încasat</span>
+          <strong>{t.deIncasat.toFixed(2)} RON</strong>
+        </div>
+      </div>
+
+      {luni.length > 0 && (
+        <div className="grafic-luni" role="img" aria-label="Grafic pe luni: emis și încasat">
+          {luni.map((l) => (
+            <div key={l.luna} className="coloana-luna">
+              <div className="bare">
+                <div
+                  className="bara"
+                  style={{ height: `${(l.emis / maxim) * 100}%` }}
+                  title={`Emis: ${l.emis.toFixed(2)} RON`}
+                />
+                <div
+                  className="bara incasata"
+                  style={{ height: `${(l.incasat / maxim) * 100}%` }}
+                  title={`Încasat: ${l.incasat.toFixed(2)} RON`}
+                />
+              </div>
+              <span className="eticheta-luna">{l.luna}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="tabel-scroll">
+        <table className="tabel-facturi">
+          <thead>
+            <tr>
+              <th>Factură</th>
+              <th>Client</th>
+              <th>Emisă</th>
+              <th>Scadență</th>
+              <th className="num">Total</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(facturi ?? []).map((f) => {
+              const restanta = esteRestanta(f, dataAzi);
+              return (
+                <tr key={f.id}>
+                  <td>{f.serie ? `${f.serie}-${f.numar}` : f.numar}</td>
+                  <td>{f.client.nume}</td>
+                  <td>{f.dataEmitere}</td>
+                  <td className={restanta ? 'celula-rosu' : undefined}>
+                    {f.dataScadenta ?? '—'}
+                    {restanta && ' (depășită)'}
+                  </td>
+                  <td className="num">{f.total.toFixed(2)}</td>
+                  <td>
+                    {f.dataIncasarii ? (
+                      <>
+                        Încasată {f.dataIncasarii}{' '}
+                        <button type="button" onClick={() => marcheaza(f.id, null)}>
+                          Anulează
+                        </button>
+                      </>
+                    ) : (
+                      <button type="button" onClick={() => marcheaza(f.id, dataAzi)}>
+                        Marchează încasată
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+            {facturi !== null && facturi.length === 0 && (
+              <tr>
+                <td colSpan={6}>Nicio factură emisă încă. Emite prima de pe pagina principală.</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </main>
+  );
+}
