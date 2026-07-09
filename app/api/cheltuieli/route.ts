@@ -27,7 +27,7 @@ const PostSchema = z.object({
   descriere: z.string().min(1),
   furnizor: z.string().nullable(),
   suma: z.number().positive(),
-  data: z.string().date(),
+  data: z.iso.date(),
 });
 
 export async function POST(cerere: Request): Promise<Response> {

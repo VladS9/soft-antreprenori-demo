@@ -13,6 +13,7 @@ export async function POST(cerere: Request): Promise<Response> {
       furnizor: f.furnizor.nume,
       suma: f.totalFaraTVA,
       data: f.dataEmitere,
+      // ponytail: ID-ul e-Factura e text liber; înlocuirea spațiilor cu '-' e o euristică de afișare — utilizatorul confirmă oricum în formular.
       descriere: `Factură ${f.numar.replace(/ /g, '-')} — ${f.furnizor.nume}`,
     });
   } catch {
