@@ -172,7 +172,8 @@ export default function Emitere() {
         <p className="descriere">
           Completezi datele, aplicația calculează totalurile și îți dă XML-ul e-Factura de urcat
           în SPV. Datele firmei tale rămân salvate în browserul tău.{' '}
-          <Link href="/cash-flow">Vezi cash-flow →</Link>
+          <Link href="/cash-flow">Vezi cash-flow →</Link> ·{' '}
+          <Link href="/proiecte">Proiecte →</Link>
         </p>
       </header>
 

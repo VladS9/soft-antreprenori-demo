@@ -16,6 +16,9 @@ validare, model de facturi și integrare ANAF.
 - Facturile emise se salvează pe server (`date/facturi.json`)
 - Pagina `/cash-flow`: total emis / încasat / de încasat, grafic pe luni,
   marcarea încasărilor pe facturi
+- Câmp „Proiect" pe factură (autocomplete) și cheltuieli pe proiect —
+  manual sau din XML e-Factura
+- Pagina `/proiecte`: venituri / cheltuieli / profit / marjă pe proiect
 
 ## Pornire
 
@@ -35,7 +38,6 @@ e-Factura fără pierderi.
 
 ## Urmează (din spec)
 
-- Profitabilitate pe proiect (venituri minus cheltuieli)
 - Pachet lunar pentru contabil (Saga XML — generatorul există deja în lib/export)
 - Trimitere automată în SPV (certificat digital + OAuth ANAF)
 - Stocuri

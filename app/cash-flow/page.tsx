@@ -62,6 +62,7 @@ export default function CashFlow() {
         <p className="descriere">
           Ce ai emis, ce ai încasat și ce mai ai de încasat. Marchează încasările pe măsură ce
           intră banii. <Link href="/">← Înapoi la emitere</Link>
+          {' '}· <Link href="/proiecte">Proiecte →</Link>
         </p>
       </header>
 

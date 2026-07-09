@@ -672,3 +672,55 @@ h1 {
   color: var(--cerneala-slaba);
   white-space: nowrap;
 }
+
+/* Proiecte: rândul expandabil și formularul de cheltuieli. */
+.rand-proiect {
+  cursor: pointer;
+}
+
+.titlu-detaliu {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cerneala-slaba);
+  margin: 12px 0 6px;
+}
+
+.detaliu-gol {
+  color: var(--cerneala-slaba);
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.form-cheltuiala {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  margin: 14px 0 6px;
+}
+
+.form-cheltuiala label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--cerneala-slaba);
+}
+
+.form-cheltuiala input {
+  padding: 6px 8px;
+  border: 1px solid var(--linie-tare);
+  background: var(--coala);
+  color: var(--cerneala);
+}
+
+.form-cheltuiala button {
+  padding: 7px 12px;
+}
+
+.din-xml input[type='file'] {
+  font-size: 12px;
+  border: none;
+  padding: 0;
+}
