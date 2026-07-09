@@ -101,3 +101,7 @@ Stil „registru contabil" din `app/globals.css`. Conținut:
 Plăți parțiale, filtre/căutare, paginare, previziune 30 zile, Open Banking,
 diagramă cheltuieli, conturi de utilizator. Se adaugă când există nevoie
 reală.
+
+Decizie de revizitat: graficul pe luni atribuie încasarea lunii *emiterii*
+(cum cere spec-ul de mai sus). Un cash-flow strict ar atribui-o lunii
+*încasării* (`dataIncasarii`). De decis la următoarea iterație pe grafice.
