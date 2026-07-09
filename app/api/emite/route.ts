@@ -4,7 +4,10 @@ import { FacturaExtrasaSchema } from '../../../lib/types';
 import { genereazaEFacturaXml } from '../../../lib/export/efactura-xml';
 import { salveazaFactura } from '../../../lib/server/facturi-stocate';
 
-const BodySchema = z.object({ factura: FacturaExtrasaSchema });
+const BodySchema = z.object({
+  factura: FacturaExtrasaSchema,
+  proiect: z.string().nullable().optional(),
+});
 
 export async function POST(cerere: Request): Promise<Response> {
   let body: unknown;
@@ -20,9 +23,10 @@ export async function POST(cerere: Request): Promise<Response> {
   }
 
   const f = parsat.data.factura;
+  const proiect = parsat.data.proiect?.trim() || null;
 
   try {
-    salveazaFactura(f);
+    salveazaFactura(f, proiect);
   } catch (e) {
     const mesaj = e instanceof Error ? e.message : 'Salvarea facturii a eșuat';
     return NextResponse.json({ eroare: mesaj }, { status: 500 });

@@ -64,6 +64,8 @@ export default function Emitere() {
   const [numar, setNumar] = useState('1');
   const [dataEmitere, setDataEmitere] = useState(azi());
   const [dataScadenta, setDataScadenta] = useState('');
+  const [proiect, setProiect] = useState('');
+  const [proiecte, setProiecte] = useState<string[]>([]);
   const [linii, setLinii] = useState<LinieForm[]>([
     { descriere: '', cantitate: 1, pretUnitar: 0, cotaTVA: 21 },
   ]);
@@ -72,6 +74,14 @@ export default function Emitere() {
     const salvata = localStorage.getItem('firma-mea');
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (salvata) setFirmaMea(JSON.parse(salvata));
+  }, []);
+
+  useEffect(() => {
+    fetch('/api/proiecte')
+      .then((r) => r.json())
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      .then((body) => setProiecte(body.proiecte ?? []))
+      .catch(() => {}); // autocomplete-ul e opțional; fără el formularul merge
   }, []);
 
   function salveazaFirmaMea(f: Firma) {
@@ -137,7 +147,7 @@ export default function Emitere() {
     const r = await fetch('/api/emite', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ factura }),
+      body: JSON.stringify({ factura, proiect: proiect.trim() || null }),
     });
     if (!r.ok) {
       alert('Generarea a eșuat. Verifică datele facturii.');
@@ -242,6 +252,20 @@ export default function Emitere() {
         <label>
           Scadență
           <input type="date" value={dataScadenta} onChange={(e) => setDataScadenta(e.target.value)} />
+        </label>
+        <label>
+          Proiect (opțional)
+          <input
+            list="lista-proiecte"
+            value={proiect}
+            onChange={(e) => setProiect(e.target.value)}
+            placeholder="ex: Amenajare Popescu"
+          />
+          <datalist id="lista-proiecte">
+            {proiecte.map((p) => (
+              <option key={p} value={p} />
+            ))}
+          </datalist>
         </label>
       </div>
 

@@ -74,4 +74,18 @@ describe('POST /api/emite', () => {
     expect(raspuns.status).toBe(500);
     expect(raspuns.headers.get('Content-Type')).not.toContain('xml');
   });
+
+  it('cu proiect → proiectul salvat pe factură', async () => {
+    await POST(cerere({ factura, proiect: 'Amenajare Popescu' }));
+    const salvate = JSON.parse(readFileSync(cale, 'utf-8'));
+    expect(salvate[0].proiect).toBe('Amenajare Popescu');
+  });
+
+  it('fără proiect sau cu string gol → proiect null', async () => {
+    await POST(cerere({ factura }));
+    await POST(cerere({ factura, proiect: '  ' }));
+    const salvate = JSON.parse(readFileSync(cale, 'utf-8'));
+    expect(salvate[0].proiect).toBeNull();
+    expect(salvate[1].proiect).toBeNull();
+  });
 });
