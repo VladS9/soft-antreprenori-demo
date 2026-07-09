@@ -6,6 +6,7 @@ function factura(schimbari: Partial<FacturaEmisa>): FacturaEmisa {
   return {
     id: 'id-test',
     dataIncasarii: null,
+    proiect: null,
     furnizor: { nume: 'FIRMA MEA SRL', cui: 'RO14399840' },
     client: { nume: 'CLIENT SRL', cui: 'RO18547290' },
     serie: 'FM',

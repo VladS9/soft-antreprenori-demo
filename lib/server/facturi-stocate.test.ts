@@ -82,6 +82,23 @@ describe('salveazaFactura', () => {
     expect(() => salveazaFactura(facturaTest)).toThrow();
     expect(readFileSync(cale, 'utf-8')).toBe('nu e json');
   });
+
+  it('fără proiect → proiect null', () => {
+    expect(salveazaFactura(facturaTest).proiect).toBeNull();
+  });
+
+  it('cu proiect → proiectul salvat și citit înapoi', () => {
+    salveazaFactura(facturaTest, 'Amenajare Popescu');
+    expect(citesteFacturi()[0].proiect).toBe('Amenajare Popescu');
+  });
+
+  it('facturi vechi fără câmpul proiect se citesc cu proiect null', () => {
+    const emisa = salveazaFactura(facturaTest);
+    const brut = JSON.parse(readFileSync(cale, 'utf-8'));
+    delete brut[0].proiect; // simulează o înregistrare dinainte de acest câmp
+    writeFileSync(cale, JSON.stringify(brut), 'utf-8');
+    expect(citesteFacturi()[0]).toEqual({ ...emisa, proiect: null });
+  });
 });
 
 describe('marcheazaIncasata', () => {
