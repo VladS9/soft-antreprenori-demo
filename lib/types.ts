@@ -31,8 +31,14 @@ export const RezultatExtractieSchema = z.object({
   factura: FacturaExtrasaSchema.nullable(),
 });
 
+export const FacturaEmisaSchema = FacturaExtrasaSchema.extend({
+  id: z.string(),
+  dataIncasarii: z.string().nullable(),
+});
+
 export type LinieFactura = z.infer<typeof LinieFacturaSchema>;
 export type FacturaExtrasa = z.infer<typeof FacturaExtrasaSchema>;
+export type FacturaEmisa = z.infer<typeof FacturaEmisaSchema>;
 export type RezultatExtractie = z.infer<typeof RezultatExtractieSchema>;
 
 export interface EroareValidare {
