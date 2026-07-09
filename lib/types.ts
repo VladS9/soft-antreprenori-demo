@@ -1,0 +1,42 @@
+import { z } from 'zod';
+
+export const LinieFacturaSchema = z.object({
+  descriere: z.string(),
+  cantitate: z.number(),
+  pretUnitar: z.number(),
+  cotaTVA: z.number(),
+  valoare: z.number(),
+  tva: z.number(),
+});
+
+export const FacturaExtrasaSchema = z.object({
+  furnizor: z.object({ nume: z.string(), cui: z.string() }),
+  client: z.object({ nume: z.string(), cui: z.string() }),
+  serie: z.string().nullable(),
+  numar: z.string(),
+  dataEmitere: z.string(),
+  dataScadenta: z.string().nullable(),
+  linii: z.array(LinieFacturaSchema),
+  totaluriPerCota: z.array(z.object({ cota: z.number(), baza: z.number(), tva: z.number() })),
+  totalFaraTVA: z.number(),
+  totalTVA: z.number(),
+  total: z.number(),
+  moneda: z.string(),
+  incredereScazuta: z.array(z.string()),
+});
+
+export const RezultatExtractieSchema = z.object({
+  esteFactura: z.boolean(),
+  motiv: z.string().nullable(),
+  factura: FacturaExtrasaSchema.nullable(),
+});
+
+export type LinieFactura = z.infer<typeof LinieFacturaSchema>;
+export type FacturaExtrasa = z.infer<typeof FacturaExtrasaSchema>;
+export type RezultatExtractie = z.infer<typeof RezultatExtractieSchema>;
+
+export interface EroareValidare {
+  camp: string;
+  mesaj: string;
+  nivel: 'rosu' | 'galben';
+}

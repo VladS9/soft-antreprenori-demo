@@ -1,0 +1,602 @@
+/*
+ * Direcție vizuală: registrul contabil — hârtie, cerneală verde de registru,
+ * cifre monospace aliniate în coloane. Tabelul este piesa centrală; restul tace.
+ */
+
+:root {
+  --hartie: #f7f7f3;          /* fundalul biroului */
+  --coala: #ffffff;           /* coala de registru */
+  --cerneala: #21261f;
+  --cerneala-slaba: #6d7466;
+  --linie: #dfe3d8;           /* riglele registrului */
+  --linie-tare: #c3c9b8;
+  --verde-registru: #1e6b4e;
+  --verde-apasat: #175540;
+  --verde-pal: #e9f2ec;
+  --rosu: #b3362c;
+  --rosu-pal: #f9e7e4;
+  --galben-inchis: #7a5a10;
+  --galben-pal: #fbf3da;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --hartie: #10140f;
+    --coala: #171c15;
+    --cerneala: #e7e9e2;
+    --cerneala-slaba: #99a190;
+    --linie: #2a3227;
+    --linie-tare: #3c4637;
+    --verde-registru: #4aa87f;
+    --verde-apasat: #5cbd92;
+    --verde-pal: #1c2a22;
+  }
+  html {
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html {
+  height: 100%;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  color: var(--cerneala);
+  background: var(--hartie);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--verde-registru);
+  outline-offset: 2px;
+}
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 4rem;
+}
+
+/* Antet ca de tipizat: eyebrow mărunt, titlu serif, riglă dublă dedesubt */
+h1 {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  letter-spacing: -0.01em;
+  color: var(--cerneala);
+}
+
+.antet {
+  border-bottom: 3px double var(--linie-tare);
+  padding-bottom: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.descriere {
+  color: var(--cerneala);
+  margin-top: 0.7rem;
+  max-width: 46rem;
+  line-height: 1.55;
+}
+
+/* pașii fluxului, numerotați ca pozițiile dintr-un registru */
+.pasi {
+  list-style: none;
+  counter-reset: pas;
+  margin-top: 0.9rem;
+  display: grid;
+  gap: 0.35rem;
+  color: var(--cerneala-slaba);
+  max-width: 46rem;
+}
+
+.pasi li {
+  counter-increment: pas;
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+}
+
+.pasi li::before {
+  content: counter(pas) '.';
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.8rem;
+  color: var(--verde-registru);
+  font-weight: 600;
+}
+
+/* Tava de documente */
+.upload-zone {
+  border: 1.5px dashed var(--linie-tare);
+  border-radius: 10px;
+  background: var(--coala);
+  padding: 2.75rem 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.upload-zone:hover {
+  border-color: var(--verde-registru);
+}
+
+.upload-zone.activ {
+  border-color: var(--verde-registru);
+  background: var(--verde-pal);
+}
+
+.upload-zone p:first-child {
+  font-weight: 500;
+}
+
+.upload-zone .hint {
+  color: var(--cerneala-slaba);
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+/* Lista fișierelor în lucru */
+.lista-fisiere {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 0;
+}
+
+.fisier {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.55rem 0.25rem;
+  border-bottom: 1px solid var(--linie);
+  font-size: 0.92rem;
+}
+
+.fisier .nume {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  color: var(--cerneala-slaba);
+}
+
+.status.ok {
+  color: var(--verde-registru);
+  font-weight: 500;
+}
+
+.status.eroare {
+  color: var(--rosu);
+}
+
+.fisier button {
+  border: 1px solid var(--linie-tare);
+  background: var(--coala);
+  color: var(--cerneala);
+  border-radius: 6px;
+  padding: 0.2rem 0.7rem;
+  cursor: pointer;
+}
+
+.fisier button:hover {
+  border-color: var(--verde-registru);
+  color: var(--verde-registru);
+}
+
+/* Registrul: rigle orizontale, cifre tabulare, numerele la dreapta */
+.tabel-scroll {
+  margin-top: 2rem;
+  overflow-x: auto;
+  background: var(--coala);
+  border: 1px solid var(--linie);
+  border-radius: 10px;
+}
+
+.tabel-facturi {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.tabel-facturi th {
+  font-family: var(--font-geist-mono), monospace;
+  font-weight: 500;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cerneala-slaba);
+  text-align: left;
+  padding: 0.7rem 0.6rem;
+  border-bottom: 2px solid var(--linie-tare);
+  white-space: nowrap;
+}
+
+.tabel-facturi td {
+  border-bottom: 1px solid var(--linie);
+  padding: 0.15rem 0.35rem;
+  text-align: left;
+}
+
+.tabel-facturi tbody tr:hover td {
+  background: var(--verde-pal);
+}
+
+.tabel-facturi input {
+  width: 100%;
+  min-width: 5.5rem;
+  border: none;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  padding: 0.35rem 0.25rem;
+  border-radius: 4px;
+}
+
+.tabel-facturi input:focus {
+  outline: 2px solid var(--verde-registru);
+  background: var(--coala);
+}
+
+/* numele furnizorului e cel mai lung câmp — primește cea mai lată coloană */
+.tabel-facturi > tbody > tr > td:nth-child(4) input {
+  min-width: 14rem;
+}
+
+/* coloanele numerice: monospace tabular, aliniat dreapta — ca în jurnal */
+.tabel-facturi td.num,
+.tabel-facturi th.num {
+  text-align: right;
+}
+
+.tabel-facturi td.num input {
+  font-family: var(--font-geist-mono), monospace;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* marcajele de validare: adnotări pe rigla din stânga celulei */
+.celula-rosu {
+  background: var(--rosu-pal);
+  box-shadow: inset 3px 0 0 var(--rosu);
+}
+
+.celula-galben {
+  background: var(--galben-pal);
+  box-shadow: inset 3px 0 0 var(--galben-inchis);
+}
+
+.celula-rosu,
+.celula-rosu input {
+  color: #7f1d1d;
+}
+
+.celula-galben,
+.celula-galben input {
+  color: #713f12;
+}
+
+.tabel-facturi tbody tr:hover td.celula-rosu {
+  background: var(--rosu-pal);
+}
+
+.tabel-facturi tbody tr:hover td.celula-galben {
+  background: var(--galben-pal);
+}
+
+.expand {
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--cerneala-slaba);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: 6px;
+}
+
+.expand:hover {
+  color: var(--verde-registru);
+}
+
+.rand-linii td {
+  background: var(--hartie);
+  padding: 0.6rem 0.75rem;
+}
+
+.tabel-linii {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.tabel-linii th {
+  font-family: var(--font-geist-mono), monospace;
+  font-weight: 500;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cerneala-slaba);
+  text-align: left;
+  padding: 0.35rem 0.35rem;
+  border-bottom: 1px solid var(--linie-tare);
+}
+
+.tabel-linii td {
+  border-bottom: 1px solid var(--linie);
+}
+
+/* Ieșirile: Excel = acțiunea principală, Saga = secundară */
+.butoane-export {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+}
+
+.btn-export {
+  padding: 0.65rem 1.5rem;
+  background: var(--verde-registru);
+  color: #ffffff;
+  border: 1px solid var(--verde-registru);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.btn-export:hover:not(:disabled) {
+  background: var(--verde-apasat);
+}
+
+.btn-export:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.btn-export.secundar {
+  background: transparent;
+  color: var(--verde-registru);
+}
+
+.btn-export.secundar:hover:not(:disabled) {
+  background: var(--verde-pal);
+}
+
+@media (prefers-color-scheme: dark) {
+  .btn-export {
+    color: #0d130e;
+  }
+  .btn-export.secundar {
+    color: var(--verde-registru);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* ——— formularul de emitere ——— */
+.coloane-firme {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.cutie-firma {
+  border: 1px solid var(--linie);
+  border-radius: 10px;
+  background: var(--coala);
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+.cutie-firma legend {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cerneala-slaba);
+  padding: 0 0.4rem;
+}
+
+.cutie-firma label,
+.rand-antet-factura label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--cerneala-slaba);
+  margin-top: 0.6rem;
+}
+
+.cutie-firma input,
+.rand-antet-factura input {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--linie-tare);
+  border-radius: 6px;
+  background: var(--coala);
+  color: var(--cerneala);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.rand-cui {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.rand-cui input {
+  margin-top: 0;
+  flex: 1;
+}
+
+.rand-cui button {
+  border: 1px solid var(--verde-registru);
+  background: transparent;
+  color: var(--verde-registru);
+  border-radius: 6px;
+  padding: 0 0.8rem;
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+
+.rand-cui button:hover:not(:disabled) {
+  background: var(--verde-pal);
+}
+
+.rand-cui button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.avertisment {
+  margin-top: 0.7rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  background: var(--galben-pal);
+  color: #713f12;
+  font-size: 0.88rem;
+  box-shadow: inset 3px 0 0 var(--galben-inchis);
+}
+
+.rand-antet-factura {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.tabel-facturi select {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0.35rem 0.25rem;
+  width: 100%;
+}
+
+.celula-calculata {
+  font-family: var(--font-geist-mono), monospace;
+  font-variant-numeric: tabular-nums;
+  padding: 0.35rem 0.6rem;
+  color: var(--cerneala-slaba);
+}
+
+.sterge-linie {
+  border: none;
+  background: none;
+  color: var(--cerneala-slaba);
+  cursor: pointer;
+  font-size: 1rem;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: 6px;
+}
+
+.sterge-linie:hover:not(:disabled) {
+  color: var(--rosu);
+}
+
+.sterge-linie:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.adauga-linie {
+  border: 1px dashed var(--linie-tare);
+  background: transparent;
+  color: var(--verde-registru);
+  border-radius: 6px;
+  padding: 0.35rem 0.9rem;
+  cursor: pointer;
+  margin: 0.4rem 0;
+}
+
+.adauga-linie:hover {
+  border-color: var(--verde-registru);
+}
+
+.rand-total td {
+  border-top: 2px solid var(--linie-tare);
+  font-weight: 600;
+  padding: 0.5rem 0.6rem;
+}
+
+.total-mare {
+  font-size: 1.05rem;
+  color: var(--cerneala) !important;
+}
+
+.lista-erori {
+  list-style: none;
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.lista-erori li {
+  padding: 0.45rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.88rem;
+}
+
+.lista-erori li.rosu {
+  background: var(--rosu-pal);
+  color: #7f1d1d;
+  box-shadow: inset 3px 0 0 var(--rosu);
+}
+
+.lista-erori li.galben {
+  background: var(--galben-pal);
+  color: #713f12;
+  box-shadow: inset 3px 0 0 var(--galben-inchis);
+}
+
+/* printarea facturii: doar conținutul, fără butoane */
+@media print {
+  .butoane-export,
+  .rand-cui button,
+  .sterge-linie,
+  .adauga-linie,
+  .lista-erori {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+}

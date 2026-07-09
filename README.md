@@ -1,0 +1,39 @@
+# Soft pentru antreprenori
+
+Emitere facturi cu e-Factura, fără birocrație. Produsul-frate al aplicației
+„Automatizare facturi" (unealta contabilului) — împart același motor de
+validare, model de facturi și integrare ANAF.
+
+## Ce face acum (MVP)
+
+- Formular de emitere: firma ta (salvată în browser), client, linii, cote TVA 21/11/0
+- Completare automată de la ANAF după CUI: nume, adresă, plătitor de TVA,
+  avertisment dacă firma e inactivă fiscal
+- Calcul automat al valorilor, TVA-ului și totalurilor
+- Validări la fiecare tastă (CUI, aritmetică, cote istorice)
+- Descarcă XML e-Factura (UBL / CIUS-RO) de urcat manual în SPV
+- Printează / salvează PDF din browser
+
+## Pornire
+
+```bash
+npm install
+npm run dev
+```
+
+## Teste
+
+```bash
+npx vitest run
+```
+
+Include testul de rotund complet: XML-ul generat e citit înapoi de parserul
+e-Factura fără pierderi.
+
+## Urmează (din spec)
+
+- Cash-flow: total emis, încasat/de încasat, grafice
+- Profitabilitate pe proiect (venituri minus cheltuieli)
+- Pachet lunar pentru contabil (Saga XML — generatorul există deja în lib/export)
+- Trimitere automată în SPV (certificat digital + OAuth ANAF)
+- Stocuri
