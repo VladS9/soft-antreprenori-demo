@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { FacturaExtrasaSchema } from '../../../lib/types';
 import { genereazaEFacturaXml } from '../../../lib/export/efactura-xml';
+import { salveazaFactura } from '../../../lib/server/facturi-stocate';
 
 const BodySchema = z.object({ factura: FacturaExtrasaSchema });
 
@@ -19,6 +20,14 @@ export async function POST(cerere: Request): Promise<Response> {
   }
 
   const f = parsat.data.factura;
+
+  try {
+    salveazaFactura(f);
+  } catch (e) {
+    const mesaj = e instanceof Error ? e.message : 'Salvarea facturii a eșuat';
+    return NextResponse.json({ eroare: mesaj }, { status: 500 });
+  }
+
   const numeFisier = `efactura-${f.serie ? `${f.serie}-` : ''}${f.numar}.xml`;
   return new Response(genereazaEFacturaXml(f), {
     status: 200,

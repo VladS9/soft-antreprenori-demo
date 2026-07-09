@@ -1,4 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect } from 'vitest';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { POST } from './route';
 
 const factura = {
@@ -27,6 +30,20 @@ function cerere(body: unknown): Request {
   });
 }
 
+let dosar: string;
+let cale: string;
+
+beforeEach(() => {
+  dosar = mkdtempSync(join(tmpdir(), 'emite-test-'));
+  cale = join(dosar, 'facturi.json');
+  process.env.CALE_FACTURI = cale;
+});
+
+afterEach(() => {
+  rmSync(dosar, { recursive: true, force: true });
+  delete process.env.CALE_FACTURI;
+});
+
 describe('POST /api/emite', () => {
   it('întoarce XML e-Factura descărcabil', async () => {
     const raspuns = await POST(cerere({ factura }));
@@ -40,5 +57,21 @@ describe('POST /api/emite', () => {
   it('factură invalidă → 400', async () => {
     const raspuns = await POST(cerere({ factura: { gresit: true } }));
     expect(raspuns.status).toBe(400);
+  });
+
+  it('salvează factura la emitere', async () => {
+    await POST(cerere({ factura }));
+    const salvate = JSON.parse(readFileSync(cale, 'utf-8'));
+    expect(salvate).toHaveLength(1);
+    expect(salvate[0].numar).toBe('42');
+    expect(salvate[0].dataIncasarii).toBeNull();
+    expect(salvate[0].id).toBeTruthy();
+  });
+
+  it('salvare eșuată (fișier corupt) → 500 și fără XML', async () => {
+    writeFileSync(cale, 'nu e json', 'utf-8');
+    const raspuns = await POST(cerere({ factura }));
+    expect(raspuns.status).toBe(500);
+    expect(raspuns.headers.get('Content-Type')).not.toContain('xml');
   });
 });
