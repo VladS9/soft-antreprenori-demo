@@ -47,3 +47,14 @@ export interface EroareValidare {
   mesaj: string;
   nivel: 'rosu' | 'galben';
 }
+
+export const CheltuialaSchema = z.object({
+  id: z.string(),
+  proiect: z.string(),
+  descriere: z.string(),
+  furnizor: z.string().nullable(),
+  suma: z.number(),
+  data: z.string(),
+});
+
+export type Cheltuiala = z.infer<typeof CheltuialaSchema>;
