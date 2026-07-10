@@ -763,3 +763,10 @@ h1 {
   background: var(--galben-pal);
   font-weight: 600;
 }
+
+/* Indicatorul „XML e-Factura atașat" din formularul de cheltuială. */
+.form-cheltuiala .eticheta {
+  font-size: 13px;
+  color: var(--verde-registru);
+  align-self: center;
+}
