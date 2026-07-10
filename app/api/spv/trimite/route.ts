@@ -44,7 +44,11 @@ export async function POST(cerere: Request): Promise<Response> {
     return NextResponse.json({ factura: actualizata });
   } catch (e) {
     const mesaj = e instanceof EroareAnaf ? e.message : 'Trimiterea la ANAF a eșuat';
-    actualizeazaSpv(factura.id, { stare: 'eroare', idIncarcare: factura.spv.idIncarcare, mesaj });
+    try {
+      actualizeazaSpv(factura.id, { stare: 'eroare', idIncarcare: factura.spv.idIncarcare, mesaj });
+    } catch {
+      // dacă nici persistarea nu merge, măcar răspunsul 502 duce mesajul mai departe
+    }
     return NextResponse.json({ eroare: mesaj }, { status: 502 });
   }
 }
