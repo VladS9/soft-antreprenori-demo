@@ -42,7 +42,10 @@ function el(nume: string, valoare: string | number): string {
   return `<${nume}>${v}</${nume}>`;
 }
 
-export function genereazaSagaXml(facturi: FacturaExtrasa[]): string {
+export function genereazaSagaXml(
+  facturi: FacturaExtrasa[],
+  conturi?: (string | null)[],
+): string {
   const blocuri = facturi.map((f) => {
     const antet = [
       el('FurnizorNume', f.furnizor.nume),
@@ -67,6 +70,7 @@ export function genereazaSagaXml(facturi: FacturaExtrasa[]): string {
           el('Valoare', l.valoare),
           el('ProcTVA', l.cotaTVA),
           el('TVA', l.tva),
+          ...(conturi?.[i] ? [el('Cont', conturi[i] as string)] : []),
           '</Linie>',
         ].join(''),
       )

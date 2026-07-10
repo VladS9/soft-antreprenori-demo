@@ -71,4 +71,16 @@ describe('genereazaSagaXml', () => {
     expect(xml).toContain('ŢESĂTORIA ARGEŞ şţ SRL');
     expect(xml).not.toMatch(/[ȘșȚț]/);
   });
+
+  it('cu conturi → element Cont pe liniile care îl au', () => {
+    const xml = genereazaSagaXml([FACTURA], ['704', null]);
+    const linii = new XMLParser().parse(xml).Facturi.Factura.Detalii.Continut.Linie;
+    expect(linii[0].Cont).toBe(704);
+    expect(linii[1].Cont).toBeUndefined();
+  });
+
+  it('fără conturi → XML identic cu comportamentul vechi (fără Cont)', () => {
+    const xml = genereazaSagaXml([FACTURA]);
+    expect(xml).not.toContain('<Cont>');
+  });
 });
