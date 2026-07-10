@@ -51,7 +51,8 @@ function scrieToken(token: TokenSpv): void {
   const cale = caleToken();
   mkdirSync(dirname(cale), { recursive: true });
   const temp = `${cale}.tmp`;
-  writeFileSync(temp, JSON.stringify(token, null, 2), 'utf-8');
+  // fișier de credențiale: doar proprietarul îl poate citi
+  writeFileSync(temp, JSON.stringify(token, null, 2), { encoding: 'utf-8', mode: 0o600 });
   renameSync(temp, cale);
 }
 
@@ -78,6 +79,9 @@ async function cereToken(parametri: URLSearchParams): Promise<void> {
   });
   if (!r.ok) throw new EroareAnaf(`ANAF a răspuns ${r.status} la cererea de token`);
   const date = await r.json();
+  if (!date.access_token || !date.refresh_token) {
+    throw new EroareAnaf('Răspunsul ANAF la cererea de token nu conține token-urile așteptate');
+  }
   scrieToken({
     accessToken: date.access_token,
     refreshToken: date.refresh_token,
