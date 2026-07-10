@@ -386,6 +386,10 @@ export default function Emitere() {
           Printează / salvează PDF
         </button>
       </div>
+
+      <p className="descriere">
+        După emitere, trimite factura în SPV din pagina de cash-flow (coloana SPV).
+      </p>
     </main>
   );
 }

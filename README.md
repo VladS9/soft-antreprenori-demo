@@ -21,6 +21,8 @@ validare, model de facturi și integrare ANAF.
 - Pagina `/proiecte`: venituri / cheltuieli / profit / marjă pe proiect
 - Pachetul lunar pentru contabil: ZIP cu XML Saga (facturile emise) și
   registrul de casă (Excel), descărcat de pe pagina de cash-flow
+- Trimitere e-Factura în SPV cu un click, cu stare pe factură (cere
+  certificat digital + aplicație OAuth ANAF — pașii în `docs/ghid-spv.md`)
 
 ## Pornire
 
@@ -40,5 +42,4 @@ e-Factura fără pierderi.
 
 ## Urmează (din spec)
 
-- Trimitere automată în SPV (certificat digital + OAuth ANAF)
 - Stocuri

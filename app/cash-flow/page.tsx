@@ -19,6 +19,8 @@ export default function CashFlow() {
   const [facturi, setFacturi] = useState<FacturaEmisa[] | null>(null);
   const [eroare, setEroare] = useState<string | null>(null);
   const [lunaPachet, setLunaPachet] = useState(lunaTrecuta());
+  const [spvInfo, setSpvInfo] = useState<{ configurat: boolean; autorizat: boolean } | null>(null);
+  const [mesajSpv, setMesajSpv] = useState<string | null>(null);
 
   async function incarca() {
     try {
@@ -38,6 +40,19 @@ export default function CashFlow() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     incarca();
+  }, []);
+
+  useEffect(() => {
+    fetch('/api/spv/config')
+      .then((r) => r.json())
+      .then((body) => setSpvInfo(body))
+      .catch(() => {});
+    const parametri = new URLSearchParams(window.location.search);
+    const stare = parametri.get('spv');
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (stare === 'conectat') setMesajSpv('Conectat la SPV. Poți trimite facturile.');
+    if (stare === 'eroare') setMesajSpv('Conectarea la SPV a eșuat. Încearcă din nou.');
+    if (stare) window.history.replaceState(null, '', '/cash-flow');
   }, []);
 
   async function marcheaza(id: string, dataIncasarii: string | null) {
@@ -77,6 +92,32 @@ export default function CashFlow() {
     }
   }
 
+  async function trimiteSpv(id: string) {
+    try {
+      const r = await fetch('/api/spv/trimite', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      });
+      if (!r.ok) setEroare((await r.json()).eroare);
+      else setEroare(null);
+      await incarca();
+    } catch {
+      setEroare('Nu s-a putut contacta serverul. Încearcă din nou.');
+    }
+  }
+
+  async function verificaSpv(id: string) {
+    try {
+      const r = await fetch(`/api/spv/stare?id=${id}`);
+      if (!r.ok) setEroare((await r.json()).eroare);
+      else setEroare(null);
+      await incarca();
+    } catch {
+      setEroare('Nu s-a putut contacta serverul. Încearcă din nou.');
+    }
+  }
+
   const t = totaluri(facturi ?? []);
   const luni = peLuni(facturi ?? []);
   const maxim = Math.max(...luni.map((l) => l.emis), 1);
@@ -94,6 +135,13 @@ export default function CashFlow() {
       </header>
 
       {eroare && <p className="avertisment">{eroare}</p>}
+
+      {mesajSpv && <p className="avertisment">{mesajSpv}</p>}
+      {spvInfo?.configurat && !spvInfo.autorizat && (
+        <p className="avertisment">
+          SPV e configurat, dar neconectat. <a href="/api/spv/autorizeaza">Conectează-te la SPV</a>
+        </p>
+      )}
 
       <div className="cifre-cash">
         <div className="cifra">
@@ -155,6 +203,7 @@ export default function CashFlow() {
               <th>Scadență</th>
               <th className="num">Total</th>
               <th>Status</th>
+              <th>SPV</th>
             </tr>
           </thead>
           <tbody>
@@ -184,12 +233,49 @@ export default function CashFlow() {
                       </button>
                     )}
                   </td>
+                  <td>
+                    {f.spv.stare === 'trimisa' && <span className="spv-ok">✓ Trimisă</span>}
+                    {f.spv.stare === 'in_curs' && (
+                      <>
+                        ⏳ În prelucrare{' '}
+                        <button type="button" onClick={() => verificaSpv(f.id)}>
+                          Verifică
+                        </button>
+                      </>
+                    )}
+                    {f.spv.stare === 'eroare' && (
+                      <>
+                        <span className="spv-eroare" title={f.spv.mesaj ?? undefined}>
+                          ✗ Eroare
+                        </span>{' '}
+                        <button type="button" onClick={() => trimiteSpv(f.id)}>
+                          Reîncearcă
+                        </button>
+                      </>
+                    )}
+                    {f.spv.stare === 'netrimisa' && (
+                      <button
+                        type="button"
+                        disabled={!spvInfo?.configurat || !spvInfo?.autorizat}
+                        title={
+                          !spvInfo?.configurat
+                            ? 'SPV neconfigurat — vezi docs/ghid-spv.md'
+                            : !spvInfo?.autorizat
+                              ? 'Conectează-te întâi la SPV (linkul de mai sus)'
+                              : undefined
+                        }
+                        onClick={() => trimiteSpv(f.id)}
+                      >
+                        Trimite în SPV
+                      </button>
+                    )}
+                  </td>
                 </tr>
               );
             })}
             {facturi !== null && facturi.length === 0 && (
               <tr>
-                <td colSpan={6}>Nicio factură emisă încă. Emite prima de pe pagina principală.</td>
+                <td colSpan={7}>Nicio factură emisă încă. Emite prima de pe pagina principală.</td>
               </tr>
             )}
           </tbody>

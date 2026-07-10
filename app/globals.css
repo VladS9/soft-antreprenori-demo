@@ -745,3 +745,14 @@ h1 {
   background: var(--coala);
   color: var(--cerneala);
 }
+
+/* Starea SPV pe facturile din cash-flow. */
+.spv-ok {
+  color: var(--verde-registru);
+  font-weight: 600;
+}
+
+.spv-eroare {
+  color: var(--rosu);
+  font-weight: 600;
+}
