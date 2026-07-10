@@ -11,7 +11,10 @@ import type { FacturaExtrasa } from '../types';
  * scanner-ul de import ignoră alte nume. Contul contabil (704/707) e
  * completat de contabil la primul import al unui articol (decizie a lui);
  * Saga îl reține în nomenclator. Diacriticele se convertesc la sedilă
- * (vezi sedila()) — FoxPro e pe Windows-1250.
+ * (vezi sedila()) — FoxPro e pe Windows-1250. Testat și cu XML codat
+ * efectiv windows-1250: importul Saga transliterează oricum Ş/Ţ în S/T
+ * (păstrează Î/Ă) — limita e la ei, nu la noi; numele ies lizibile,
+ * fără „?". Nu are rost encoder cp1250 în aplicație.
  */
 
 // Saga (FoxPro, Windows-1250) nu cunoaște Ș/Ț „cu virgulă" (U+0218–021B) —
