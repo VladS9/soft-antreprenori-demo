@@ -33,6 +33,7 @@ function cheltuiala(schimbari: Partial<Cheltuiala>): Cheltuiala {
     furnizor: 'DEDEMAN SRL',
     suma: 40,
     data: '2026-06-20',
+    areXml: false,
     ...schimbari,
   };
 }

@@ -33,6 +33,7 @@ function cheltuiala(schimbari: Partial<Cheltuiala>): Cheltuiala {
     furnizor: null,
     suma: 40,
     data: '2026-07-09',
+    areXml: false,
     ...schimbari,
   };
 }

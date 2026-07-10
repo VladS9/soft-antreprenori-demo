@@ -46,8 +46,8 @@ describe('GET /api/proiecte', () => {
     salveazaFactura(facturaTest, 'Zugrăvit');
     salveazaFactura({ ...facturaTest, numar: '2' }, 'Amenajare');
     salveazaFactura({ ...facturaTest, numar: '3' }); // fără proiect
-    salveazaCheltuiala({ proiect: 'Amenajare', descriere: 'x', furnizor: null, suma: 1, data: '2026-07-09' });
-    salveazaCheltuiala({ proiect: 'Instalații', descriere: 'y', furnizor: null, suma: 1, data: '2026-07-09' });
+    salveazaCheltuiala({ proiect: 'Amenajare', descriere: 'x', furnizor: null, suma: 1, data: '2026-07-09', areXml: false });
+    salveazaCheltuiala({ proiect: 'Instalații', descriere: 'y', furnizor: null, suma: 1, data: '2026-07-09', areXml: false });
     expect(await (await GET()).json()).toEqual({ proiecte: ['Amenajare', 'Instalații', 'Zugrăvit'] });
   });
 });

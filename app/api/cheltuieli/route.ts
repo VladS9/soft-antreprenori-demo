@@ -47,7 +47,7 @@ export async function POST(cerere: Request): Promise<Response> {
   }
 
   try {
-    return NextResponse.json({ cheltuiala: salveazaCheltuiala(parsat.data) }, { status: 201 });
+    return NextResponse.json({ cheltuiala: salveazaCheltuiala({ ...parsat.data, areXml: false }) }, { status: 201 });
   } catch (e) {
     return NextResponse.json(
       { eroare: mesajEroare(e, 'Salvarea cheltuielii a eșuat') },

@@ -63,6 +63,7 @@ export const CheltuialaSchema = z.object({
   furnizor: z.string().nullable(),
   suma: z.number(),
   data: z.string(),
+  areXml: z.boolean().default(false),
 });
 
 export type Cheltuiala = z.infer<typeof CheltuialaSchema>;

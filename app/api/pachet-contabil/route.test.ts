@@ -71,6 +71,7 @@ describe('GET /api/pachet-contabil', () => {
       furnizor: 'DEDEMAN SRL',
       suma: 40,
       data: '2026-06-22',
+      areXml: false,
     });
 
     const raspuns = await GET(cerere('?luna=2026-06'));

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Cheltuiala } from '../types';
@@ -16,6 +16,7 @@ const cheltuialaTest: Omit<Cheltuiala, 'id'> = {
   furnizor: 'DEDEMAN SRL',
   suma: 350.5,
   data: '2026-07-09',
+  areXml: false,
 };
 
 let dosar: string;
@@ -57,5 +58,13 @@ describe('cheltuieli-stocate', () => {
 
   it('ștergere cu id inexistent → CheltuialaInexistenta', () => {
     expect(() => stergeCheltuiala('nu-exista')).toThrow(CheltuialaInexistenta);
+  });
+
+  it('cheltuielile vechi fără câmpul areXml se citesc cu false', () => {
+    const salvata = salveazaCheltuiala(cheltuialaTest);
+    const brut = JSON.parse(readFileSync(process.env.CALE_CHELTUIELI as string, 'utf-8'));
+    delete brut[0].areXml;
+    writeFileSync(process.env.CALE_CHELTUIELI as string, JSON.stringify(brut), 'utf-8');
+    expect(citesteCheltuieli()[0]).toEqual({ ...salvata, areXml: false });
   });
 });

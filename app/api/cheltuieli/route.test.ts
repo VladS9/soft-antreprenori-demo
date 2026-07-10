@@ -11,6 +11,7 @@ const bodyValid = {
   furnizor: 'DEDEMAN SRL',
   suma: 350.5,
   data: '2026-07-09',
+  areXml: false,
 };
 
 function cerere(metoda: string, body: unknown): Request {
