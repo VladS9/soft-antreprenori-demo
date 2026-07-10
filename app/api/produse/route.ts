@@ -39,7 +39,7 @@ export async function POST(cerere: Request): Promise<Response> {
   const parsat = PostSchema.safeParse(body);
   if (!parsat.success) {
     return NextResponse.json(
-      { eroare: 'Date invalide: aștept { nume, cod, pretUnitar >= 0, cotaTVA >= 0, pragAlerta }' },
+      { eroare: 'Date invalide: aștept { nume, cod, pretUnitar >= 0, cotaTVA >= 0, pragAlerta, contVanzare? }' },
       { status: 400 },
     );
   }
@@ -49,7 +49,7 @@ export async function POST(cerere: Request): Promise<Response> {
     }
     const produs = salveazaProdus({
       ...parsat.data,
-      contVanzare: parsat.data.contVanzare?.trim() || null,
+      contVanzare: parsat.data.contVanzare || null,
     });
     return NextResponse.json({ produs }, { status: 201 });
   } catch (e) {
