@@ -24,6 +24,7 @@ export default function Proiecte() {
   const [eroare, setEroare] = useState<string | null>(null);
   const [deschis, setDeschis] = useState<string | null>(null);
   const [form, setForm] = useState<FormCheltuiala>({ ...FORM_GOL, data: azi() });
+  const [xmlPrimit, setXmlPrimit] = useState<string | null>(null);
 
   async function incarca() {
     try {
@@ -62,6 +63,7 @@ export default function Proiecte() {
           suma: Number(form.suma),
           data: form.data,
           furnizor: form.furnizor.trim() || null,
+          ...(xmlPrimit ? { xml: xmlPrimit } : {}),
         }),
       });
       if (!r.ok) {
@@ -69,6 +71,7 @@ export default function Proiecte() {
         return;
       }
       setForm({ ...FORM_GOL, data: azi() });
+      setXmlPrimit(null);
       setEroare(null);
       await incarca();
     } catch {
@@ -95,10 +98,11 @@ export default function Proiecte() {
 
   async function preCompleteazaDinXml(fisier: File) {
     try {
+      const text = await fisier.text();
       const r = await fetch('/api/cheltuieli/parseaza', {
         method: 'POST',
         headers: { 'Content-Type': 'application/xml' },
-        body: await fisier.text(),
+        body: text,
       });
       const body = await r.json();
       if (!r.ok) {
@@ -106,6 +110,7 @@ export default function Proiecte() {
         return;
       }
       setEroare(null);
+      setXmlPrimit(text);
       setForm({
         descriere: body.descriere,
         suma: String(body.suma),
@@ -160,6 +165,7 @@ export default function Proiecte() {
                         onClick={() => {
                           setDeschis(eDeschis ? null : r.proiect);
                           setForm({ ...FORM_GOL, data: azi() });
+                          setXmlPrimit(null);
                         }}
                       >
                         {eDeschis ? '▾' : '▸'} {r.proiect}
@@ -283,6 +289,7 @@ export default function Proiecte() {
                               }}
                             />
                           </label>
+                          {xmlPrimit && <span className="eticheta">XML e-Factura atașat ✓</span>}
                         </div>
                       </td>
                     </tr>
