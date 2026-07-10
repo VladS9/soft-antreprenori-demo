@@ -174,4 +174,12 @@ describe('GET /api/pachet-contabil', () => {
     const xml = await zip.file('F_14399840_FM-42_15.06.2026.xml')!.async('string');
     expect(xml).not.toContain('<Cont>');
   });
+
+  it('factura cu județ → XML-ul de ieșire conține ClientJudet', async () => {
+    salveazaFactura(facturaTest, null, null, 'AG');
+    const raspuns = await GET(cerere('?luna=2026-06'));
+    const zip = await JSZip.loadAsync(await raspuns.arrayBuffer());
+    const xml = await zip.file('F_14399840_FM-42_15.06.2026.xml')!.async('string');
+    expect(xml).toContain('<ClientJudet>AG</ClientJudet>');
+  });
 });

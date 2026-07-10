@@ -10,6 +10,7 @@ const BodySchema = z.object({
   factura: FacturaExtrasaSchema,
   proiect: z.string().nullable().optional(),
   produseLinii: z.array(z.string().nullable()).optional(),
+  judetClient: z.string().trim().regex(/^[A-Za-z]{1,2}$/).optional().nullable(),
 });
 
 export async function POST(cerere: Request): Promise<Response> {
@@ -27,6 +28,7 @@ export async function POST(cerere: Request): Promise<Response> {
 
   const f = parsat.data.factura;
   const proiect = parsat.data.proiect?.trim() || null;
+  const judetClient = parsat.data.judetClient ? parsat.data.judetClient.toUpperCase() : null;
 
   const produseLinii = parsat.data.produseLinii ?? null;
   if (produseLinii) {
@@ -55,7 +57,7 @@ export async function POST(cerere: Request): Promise<Response> {
   }
 
   try {
-    salveazaFactura(f, proiect, produseLinii);
+    salveazaFactura(f, proiect, produseLinii, judetClient);
   } catch (e) {
     const mesaj = e instanceof Error ? e.message : 'Salvarea facturii a eșuat';
     return NextResponse.json({ eroare: mesaj }, { status: 500 });

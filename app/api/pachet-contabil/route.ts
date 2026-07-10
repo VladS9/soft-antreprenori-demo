@@ -50,7 +50,7 @@ export async function GET(cerere: Request): Promise<Response> {
   const zip = new JSZip();
   for (const f of miscari.emiseInLuna) {
     const conturi = f.produseLinii?.map((id) => (id ? (contProdus.get(id) ?? null) : null));
-    zip.file(numeFisierSaga(f), genereazaSagaXml([f], conturi));
+    zip.file(numeFisierSaga(f), genereazaSagaXml([f], conturi, [f.judetClient]));
   }
   // Intrările: cheltuielile lunii cu XML e-Factura, convertite în format Saga.
   // FurnizorCIF ≠ CIF-ul firmei → Saga le importă automat în Intrări.

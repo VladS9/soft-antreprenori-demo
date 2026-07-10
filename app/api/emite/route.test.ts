@@ -165,4 +165,17 @@ describe('POST /api/emite', () => {
     const salvate = JSON.parse(readFileSync(cale, 'utf-8'));
     expect(salvate[0].produseLinii).toEqual([p.id]);
   });
+
+  it('judetClient se salvează cu majuscule; absent → null', async () => {
+    await POST(cerere({ factura, judetClient: 'ab' }));
+    await POST(cerere({ factura: { ...factura, numar: '43' } }));
+    const salvate = JSON.parse(readFileSync(cale, 'utf-8'));
+    expect(salvate[0].judetClient).toBe('AB');
+    expect(salvate[1].judetClient).toBeNull();
+  });
+
+  it.each([['ABC'], ['1A'], ['A B']])('judetClient invalid %s → 400', async (judet) => {
+    const raspuns = await POST(cerere({ factura, judetClient: judet }));
+    expect(raspuns.status).toBe(400);
+  });
 });

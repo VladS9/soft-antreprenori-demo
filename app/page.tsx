@@ -20,6 +20,18 @@ interface LinieForm {
 }
 
 const COTE = [21, 11, 0];
+const JUDETE: [string, string][] = [
+  ['AB', 'Alba'], ['AR', 'Arad'], ['AG', 'Argeș'], ['BC', 'Bacău'], ['BH', 'Bihor'],
+  ['BN', 'Bistrița-Năsăud'], ['BT', 'Botoșani'], ['BV', 'Brașov'], ['BR', 'Brăila'],
+  ['B', 'București'], ['BZ', 'Buzău'], ['CS', 'Caraș-Severin'], ['CL', 'Călărași'],
+  ['CJ', 'Cluj'], ['CT', 'Constanța'], ['CV', 'Covasna'], ['DB', 'Dâmbovița'],
+  ['DJ', 'Dolj'], ['GL', 'Galați'], ['GR', 'Giurgiu'], ['GJ', 'Gorj'], ['HR', 'Harghita'],
+  ['HD', 'Hunedoara'], ['IL', 'Ialomița'], ['IS', 'Iași'], ['IF', 'Ilfov'],
+  ['MM', 'Maramureș'], ['MH', 'Mehedinți'], ['MS', 'Mureș'], ['NT', 'Neamț'],
+  ['OT', 'Olt'], ['PH', 'Prahova'], ['SM', 'Satu Mare'], ['SJ', 'Sălaj'],
+  ['SB', 'Sibiu'], ['SV', 'Suceava'], ['TR', 'Teleorman'], ['TM', 'Timiș'],
+  ['TL', 'Tulcea'], ['VS', 'Vaslui'], ['VL', 'Vâlcea'], ['VN', 'Vrancea'],
+];
 const FIRMA_GOALA: Firma = { nume: '', cui: '', adresa: '' };
 
 function azi(): string {
@@ -66,6 +78,7 @@ export default function Emitere() {
   const [dataEmitere, setDataEmitere] = useState(azi());
   const [dataScadenta, setDataScadenta] = useState('');
   const [proiect, setProiect] = useState('');
+  const [judetClient, setJudetClient] = useState('');
   const [proiecte, setProiecte] = useState<string[]>([]);
   const [produse, setProduse] = useState<Produs[]>([]);
   const [linii, setLinii] = useState<LinieForm[]>([
@@ -156,6 +169,7 @@ export default function Emitere() {
         factura,
         proiect: proiect.trim() || null,
         produseLinii: linii.map((l) => l.produsId),
+        judetClient: judetClient.trim() || null,
       }),
     });
     if (!r.ok) {
@@ -241,6 +255,23 @@ export default function Emitere() {
           <label>
             Adresă
             <input value={client.adresa} onChange={(e) => setClient({ ...client, adresa: e.target.value })} />
+          </label>
+          <label>
+            Județ (opțional)
+            <input
+              list="lista-judete"
+              value={judetClient}
+              onChange={(e) => setJudetClient(e.target.value.toUpperCase())}
+              placeholder="ex: AB"
+              maxLength={2}
+            />
+            <datalist id="lista-judete">
+              {JUDETE.map(([cod, nume]) => (
+                <option key={cod} value={cod}>
+                  {nume}
+                </option>
+              ))}
+            </datalist>
           </label>
           {avertClient && <p className="avertisment">{avertClient}</p>}
         </fieldset>
