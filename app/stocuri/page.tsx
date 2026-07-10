@@ -17,9 +17,10 @@ interface FormProdus {
   pretUnitar: string;
   cotaTVA: number;
   pragAlerta: string;
+  contVanzare: string;
 }
 
-const PRODUS_GOL: FormProdus = { nume: '', cod: '', pretUnitar: '', cotaTVA: 21, pragAlerta: '' };
+const PRODUS_GOL: FormProdus = { nume: '', cod: '', pretUnitar: '', cotaTVA: 21, pragAlerta: '', contVanzare: '' };
 
 interface FormMiscare {
   tip: 'intrare' | 'iesire';
@@ -78,6 +79,7 @@ export default function Stocuri() {
           pretUnitar: Number(formProdus.pretUnitar),
           cotaTVA: formProdus.cotaTVA,
           pragAlerta: formProdus.pragAlerta === '' ? null : Number(formProdus.pragAlerta),
+          contVanzare: formProdus.contVanzare.trim() || null,
         }),
       });
       if (!r.ok) {
@@ -200,6 +202,15 @@ export default function Stocuri() {
             onChange={(e) => setFormProdus({ ...formProdus, pragAlerta: e.target.value })}
           />
         </label>
+        <label>
+          Cont vânzare (opțional)
+          <input
+            value={formProdus.contVanzare}
+            onChange={(e) => setFormProdus({ ...formProdus, contVanzare: e.target.value })}
+            placeholder="704 servicii / 707 mărfuri"
+            title="Contul de venit din Saga — îl confirmă contabilul"
+          />
+        </label>
         <button type="button" disabled={!produsValid} onClick={adaugaProdus}>
           Adaugă produs
         </button>
@@ -214,6 +225,7 @@ export default function Stocuri() {
               <th className="num">Preț</th>
               <th className="num">Stoc</th>
               <th className="num">Prag</th>
+              <th>Cont</th>
             </tr>
           </thead>
           <tbody>
@@ -256,10 +268,11 @@ export default function Stocuri() {
                       {stare === 'negativ' && ' (negativ!)'}
                     </td>
                     <td className="num">{p.pragAlerta === null ? '—' : p.pragAlerta.toFixed(2)}</td>
+                    <td>{p.contVanzare ?? '—'}</td>
                   </tr>
                   {eDeschis && (
                     <tr className="rand-linii">
-                      <td colSpan={5}>
+                      <td colSpan={6}>
                         <h3 className="titlu-detaliu">Mișcări</h3>
                         {miscariProdus.length === 0 ? (
                           <p className="detaliu-gol">Nicio mișcare încă.</p>
@@ -351,7 +364,7 @@ export default function Stocuri() {
             })}
             {produse !== null && produse.length === 0 && (
               <tr>
-                <td colSpan={5}>
+                <td colSpan={6}>
                   Niciun produs încă. Adaugă unul mai sus — apoi emiterea facturilor scade singură
                   stocul.
                 </td>
