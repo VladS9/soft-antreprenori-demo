@@ -45,13 +45,15 @@ function el(nume: string, valoare: string | number): string {
 export function genereazaSagaXml(
   facturi: FacturaExtrasa[],
   conturi?: (string | null)[],
+  judeteClienti?: (string | null)[],
 ): string {
-  const blocuri = facturi.map((f) => {
+  const blocuri = facturi.map((f, j) => {
     const antet = [
       el('FurnizorNume', f.furnizor.nume),
       el('FurnizorCIF', f.furnizor.cui),
       el('ClientNume', f.client.nume),
       el('ClientCIF', f.client.cui),
+      ...(judeteClienti?.[j] ? [el('ClientJudet', judeteClienti[j] as string)] : []),
       el('FacturaNumar', f.serie ? `${f.serie} ${f.numar}` : f.numar),
       el('FacturaData', dataSaga(f.dataEmitere)),
       el('FacturaScadenta', dataSaga(f.dataScadenta)),

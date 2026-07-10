@@ -83,4 +83,15 @@ describe('genereazaSagaXml', () => {
     const xml = genereazaSagaXml([FACTURA]);
     expect(xml).not.toContain('<Cont>');
   });
+
+  it('cu judeteClienti → ClientJudet după ClientCIF', () => {
+    const xml = genereazaSagaXml([FACTURA], undefined, ['AB']);
+    const antet = new XMLParser().parse(xml).Facturi.Factura.Antet;
+    expect(antet.ClientJudet).toBe('AB');
+    expect(xml).toContain('</ClientCIF><ClientJudet>AB</ClientJudet>');
+  });
+
+  it('fără judeteClienti → fără element ClientJudet', () => {
+    expect(genereazaSagaXml([FACTURA])).not.toContain('<ClientJudet>');
+  });
 });
