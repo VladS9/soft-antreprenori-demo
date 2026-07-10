@@ -50,6 +50,14 @@ describe('GET/POST /api/produse', () => {
   ])('%s → 400', async (_n, body) => {
     expect((await POST(cerere('POST', body))).status).toBe(400);
   });
+
+  it('nume duplicat → 409, rămâne un singur produs', async () => {
+    await POST(cerere('POST', bodyValid));
+    const raspuns = await POST(cerere('POST', bodyValid));
+    expect(raspuns.status).toBe(409);
+    expect((await raspuns.json()).eroare).toBe('Există deja un produs cu numele acesta.');
+    expect((await (await GET()).json()).produse).toHaveLength(1);
+  });
 });
 
 describe('DELETE /api/produse', () => {

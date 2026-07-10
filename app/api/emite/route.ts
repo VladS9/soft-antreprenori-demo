@@ -65,7 +65,7 @@ export async function POST(cerere: Request): Promise<Response> {
     const motiv = `Factura ${f.serie ? `${f.serie}-` : ''}${f.numar}`;
     try {
       produseLinii.forEach((idProdus, i) => {
-        if (!idProdus) return;
+        if (!idProdus || f.linii[i].cantitate <= 0) return;
         salveazaMiscare({
           produsId: idProdus,
           tip: 'iesire',

@@ -131,4 +131,31 @@ describe('POST /api/emite', () => {
     await POST(cerere({ factura }));
     expect(citesteMiscari()).toEqual([]);
   });
+
+  it('cantitate negativă pe linie → nicio mișcare pentru ea', async () => {
+    const p = salveazaProdus({ nume: 'Servicii', cod: null, pretUnitar: 100, cotaTVA: 21, pragAlerta: null });
+    const facturaCuNegativ = {
+      ...factura,
+      linii: [{ ...factura.linii[0], cantitate: -1 }],
+    };
+    const raspuns = await POST(cerere({ factura: facturaCuNegativ, produseLinii: [p.id] }));
+    expect(raspuns.status).toBe(200);
+    expect(citesteMiscari()).toEqual([]);
+  });
+
+  it('două linii → mișcare doar pentru linia cu produs, cu cantitatea corectă', async () => {
+    const p = salveazaProdus({ nume: 'Servicii', cod: null, pretUnitar: 100, cotaTVA: 21, pragAlerta: null });
+    const facturaDouaLinii = {
+      ...factura,
+      linii: [
+        { ...factura.linii[0], cantitate: 2 },
+        { ...factura.linii[0], cantitate: 7 },
+      ],
+    };
+    const raspuns = await POST(cerere({ factura: facturaDouaLinii, produseLinii: [null, p.id] }));
+    expect(raspuns.status).toBe(200);
+    const miscari = citesteMiscari();
+    expect(miscari).toHaveLength(1);
+    expect(miscari[0]).toMatchObject({ produsId: p.id, cantitate: 7 });
+  });
 });

@@ -136,7 +136,8 @@ export default function Stocuri() {
   }
 
   const stocuri = stocuriCurente(miscari ?? []);
-  const produsValid = formProdus.nume.trim() !== '' && Number(formProdus.pretUnitar) >= 0;
+  const produsValid =
+    formProdus.nume.trim() !== '' && formProdus.pretUnitar !== '' && Number(formProdus.pretUnitar) >= 0;
   const miscareValida = Number(formMiscare.cantitate) > 0 && formMiscare.motiv.trim() !== '' && formMiscare.data !== '';
 
   return (
@@ -222,8 +223,7 @@ export default function Stocuri() {
               const stare = stareStoc(p, stoc);
               const miscariProdus = (miscari ?? [])
                 .filter((m) => m.produsId === p.id)
-                .slice()
-                .reverse();
+                .sort((a, b) => b.data.localeCompare(a.data));
               return (
                 <Fragment key={p.id}>
                   <tr>
