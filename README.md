@@ -19,6 +19,8 @@ validare, model de facturi și integrare ANAF.
 - Câmp „Proiect" pe factură (autocomplete) și cheltuieli pe proiect —
   manual sau din XML e-Factura
 - Pagina `/proiecte`: venituri / cheltuieli / profit / marjă pe proiect
+- Pachetul lunar pentru contabil: ZIP cu XML Saga (facturile emise) și
+  registrul de casă (Excel), descărcat de pe pagina de cash-flow
 
 ## Pornire
 
@@ -38,6 +40,5 @@ e-Factura fără pierderi.
 
 ## Urmează (din spec)
 
-- Pachet lunar pentru contabil (Saga XML — generatorul există deja în lib/export)
 - Trimitere automată în SPV (certificat digital + OAuth ANAF)
 - Stocuri

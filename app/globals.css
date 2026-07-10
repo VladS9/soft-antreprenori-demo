@@ -721,3 +721,27 @@ h1 {
   border: none;
   padding: 0;
 }
+
+/* Pachetul pentru contabil: o linie — lună + buton de descărcare. */
+.pachet-contabil {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  background: var(--coala);
+  border: 1px solid var(--linie-tare);
+  padding: 12px 16px;
+  margin-bottom: 24px;
+}
+
+.pachet-contabil .eticheta {
+  font-size: 13px;
+  color: var(--cerneala-slaba);
+}
+
+.pachet-contabil input[type='month'] {
+  padding: 6px 8px;
+  border: 1px solid var(--linie-tare);
+  background: var(--coala);
+  color: var(--cerneala);
+}

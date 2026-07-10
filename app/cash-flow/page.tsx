@@ -9,9 +9,16 @@ function azi(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+function lunaTrecuta(): string {
+  const acum = new Date();
+  const d = new Date(acum.getFullYear(), acum.getMonth() - 1, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
 export default function CashFlow() {
   const [facturi, setFacturi] = useState<FacturaEmisa[] | null>(null);
   const [eroare, setEroare] = useState<string | null>(null);
+  const [lunaPachet, setLunaPachet] = useState(lunaTrecuta());
 
   async function incarca() {
     try {
@@ -50,6 +57,26 @@ export default function CashFlow() {
     }
   }
 
+  async function descarcaPachet() {
+    try {
+      const r = await fetch(`/api/pachet-contabil?luna=${lunaPachet}`);
+      if (!r.ok) {
+        setEroare((await r.json()).eroare);
+        return;
+      }
+      setEroare(null);
+      const blob = await r.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pachet-contabil-${lunaPachet}.zip`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setEroare('Nu s-a putut contacta serverul. Încearcă din nou.');
+    }
+  }
+
   const t = totaluri(facturi ?? []);
   const luni = peLuni(facturi ?? []);
   const maxim = Math.max(...luni.map((l) => l.emis), 1);
@@ -81,6 +108,19 @@ export default function CashFlow() {
           <span className="eticheta">De încasat</span>
           <strong>{t.deIncasat.toFixed(2)} RON</strong>
         </div>
+      </div>
+
+      <div className="pachet-contabil">
+        <span className="eticheta">Pachetul pentru contabil</span>
+        <input
+          type="month"
+          aria-label="Luna pachetului"
+          value={lunaPachet}
+          onChange={(e) => setLunaPachet(e.target.value)}
+        />
+        <button type="button" onClick={descarcaPachet} disabled={!lunaPachet}>
+          Descarcă pachetul pentru contabil (Saga)
+        </button>
       </div>
 
       {luni.length > 0 && (
