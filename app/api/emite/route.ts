@@ -10,7 +10,9 @@ const BodySchema = z.object({
   factura: FacturaExtrasaSchema,
   proiect: z.string().nullable().optional(),
   produseLinii: z.array(z.string().nullable()).optional(),
-  judetClient: z.string().trim().regex(/^[A-Za-z]{1,2}$/).optional().nullable(),
+  judetClient: z
+    .preprocess((v) => (v === '' ? null : v), z.string().trim().regex(/^[A-Za-z]{1,2}$/).nullable())
+    .optional(),
 });
 
 export async function POST(cerere: Request): Promise<Response> {

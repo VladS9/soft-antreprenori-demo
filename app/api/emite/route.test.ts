@@ -174,6 +174,13 @@ describe('POST /api/emite', () => {
     expect(salvate[1].judetClient).toBeNull();
   });
 
+  it('judetClient gol → null, nu 400 (spec: gol/absent → null)', async () => {
+    const raspuns = await POST(cerere({ factura, judetClient: '' }));
+    expect(raspuns.status).toBe(200);
+    const salvate = JSON.parse(readFileSync(cale, 'utf-8'));
+    expect(salvate[0].judetClient).toBeNull();
+  });
+
   it.each([['ABC'], ['1A'], ['A B']])('judetClient invalid %s → 400', async (judet) => {
     const raspuns = await POST(cerere({ factura, judetClient: judet }));
     expect(raspuns.status).toBe(400);
