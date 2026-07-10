@@ -6,6 +6,8 @@ import {
   salveazaCheltuiala,
   stergeCheltuiala,
 } from '../../../lib/server/cheltuieli-stocate';
+import { salveazaXmlPrimit, stergeXmlPrimit } from '../../../lib/server/facturi-primite';
+import { parseazaEFactura } from '../../../lib/import/efactura';
 
 function mesajEroare(e: unknown, implicit: string): string {
   return e instanceof Error ? e.message : implicit;
@@ -28,6 +30,7 @@ const PostSchema = z.object({
   furnizor: z.string().nullable(),
   suma: z.number().positive(),
   data: z.iso.date(),
+  xml: z.string().optional(),
 });
 
 export async function POST(cerere: Request): Promise<Response> {
@@ -46,8 +49,33 @@ export async function POST(cerere: Request): Promise<Response> {
     );
   }
 
+  const { xml, ...date } = parsat.data;
+  if (xml) {
+    try {
+      parseazaEFactura(xml); // validăm ÎNAINTE de orice scriere
+    } catch {
+      return NextResponse.json(
+        { eroare: 'XML-ul nu a putut fi citit ca e-Factura. Cheltuiala nu a fost salvată.' },
+        { status: 400 },
+      );
+    }
+  }
+
   try {
-    return NextResponse.json({ cheltuiala: salveazaCheltuiala({ ...parsat.data, areXml: false }) }, { status: 201 });
+    const cheltuiala = salveazaCheltuiala({ ...date, areXml: Boolean(xml) });
+    if (xml) {
+      try {
+        salveazaXmlPrimit(cheltuiala.id, xml);
+      } catch (e) {
+        // fără cheltuială-fantomă cu areXml true și fișier lipsă
+        stergeCheltuiala(cheltuiala.id);
+        return NextResponse.json(
+          { eroare: mesajEroare(e, 'Salvarea fișierului XML a eșuat') },
+          { status: 500 },
+        );
+      }
+    }
+    return NextResponse.json({ cheltuiala }, { status: 201 });
   } catch (e) {
     return NextResponse.json(
       { eroare: mesajEroare(e, 'Salvarea cheltuielii a eșuat') },
@@ -73,6 +101,7 @@ export async function DELETE(cerere: Request): Promise<Response> {
 
   try {
     stergeCheltuiala(parsat.data.id);
+    stergeXmlPrimit(parsat.data.id);
     return NextResponse.json({ ok: true });
   } catch (e) {
     const status = e instanceof CheltuialaInexistenta ? 404 : 500;
