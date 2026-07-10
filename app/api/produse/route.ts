@@ -26,6 +26,7 @@ const PostSchema = z.object({
   pretUnitar: z.number().min(0),
   cotaTVA: z.number().min(0),
   pragAlerta: z.number().nullable(),
+  contVanzare: z.string().trim().optional().nullable(),
 });
 
 export async function POST(cerere: Request): Promise<Response> {
@@ -46,7 +47,11 @@ export async function POST(cerere: Request): Promise<Response> {
     if (citesteProduse().some((p) => p.nume === parsat.data.nume)) {
       return NextResponse.json({ eroare: 'Există deja un produs cu numele acesta.' }, { status: 409 });
     }
-    return NextResponse.json({ produs: salveazaProdus({ ...parsat.data, contVanzare: null }) }, { status: 201 });
+    const produs = salveazaProdus({
+      ...parsat.data,
+      contVanzare: parsat.data.contVanzare?.trim() || null,
+    });
+    return NextResponse.json({ produs }, { status: 201 });
   } catch (e) {
     return NextResponse.json({ eroare: mesajEroare(e, 'Salvarea produsului a eșuat') }, { status: 500 });
   }

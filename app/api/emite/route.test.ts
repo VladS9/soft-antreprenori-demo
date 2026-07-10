@@ -158,4 +158,11 @@ describe('POST /api/emite', () => {
     expect(miscari).toHaveLength(1);
     expect(miscari[0]).toMatchObject({ produsId: p.id, cantitate: 7 });
   });
+
+  it('produseLinii se salvează pe factura emisă', async () => {
+    const p = salveazaProdus({ nume: 'Servicii', cod: null, pretUnitar: 100, cotaTVA: 21, pragAlerta: null, contVanzare: null });
+    await POST(cerere({ factura, produseLinii: [p.id] }));
+    const salvate = JSON.parse(readFileSync(cale, 'utf-8'));
+    expect(salvate[0].produseLinii).toEqual([p.id]);
+  });
 });

@@ -55,7 +55,7 @@ export async function POST(cerere: Request): Promise<Response> {
   }
 
   try {
-    salveazaFactura(f, proiect);
+    salveazaFactura(f, proiect, produseLinii);
   } catch (e) {
     const mesaj = e instanceof Error ? e.message : 'Salvarea facturii a eșuat';
     return NextResponse.json({ eroare: mesaj }, { status: 500 });

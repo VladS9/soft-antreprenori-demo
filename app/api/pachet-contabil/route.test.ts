@@ -6,6 +6,7 @@ import JSZip from 'jszip';
 import type { FacturaExtrasa } from '../../../lib/types';
 import { marcheazaIncasata, salveazaFactura } from '../../../lib/server/facturi-stocate';
 import { salveazaCheltuiala } from '../../../lib/server/cheltuieli-stocate';
+import { salveazaProdus } from '../../../lib/server/produse-stocate';
 import { genereazaEFacturaXml } from '../../../lib/export/efactura-xml';
 import { salveazaXmlPrimit } from '../../../lib/server/facturi-primite';
 import { GET } from './route';
@@ -48,6 +49,7 @@ beforeEach(() => {
   dosar = mkdtempSync(join(tmpdir(), 'pachet-test-'));
   caleFacturi = join(dosar, 'facturi.json');
   process.env.CALE_FACTURI = caleFacturi;
+  process.env.CALE_PRODUSE = join(dosar, 'produse.json');
   process.env.CALE_CHELTUIELI = join(dosar, 'cheltuieli.json');
   process.env.DOSAR_FACTURI_PRIMITE = join(dosar, 'facturi-primite');
 });
@@ -55,6 +57,7 @@ beforeEach(() => {
 afterEach(() => {
   rmSync(dosar, { recursive: true, force: true });
   delete process.env.CALE_FACTURI;
+  delete process.env.CALE_PRODUSE;
   delete process.env.CALE_CHELTUIELI;
   delete process.env.DOSAR_FACTURI_PRIMITE;
 });
@@ -152,5 +155,23 @@ describe('GET /api/pachet-contabil', () => {
   it('fișier de facturi corupt → 500', async () => {
     writeFileSync(caleFacturi, 'nu e json', 'utf-8');
     expect((await GET(cerere('?luna=2026-06'))).status).toBe(500);
+  });
+
+  it('factura cu produs cu cont de vânzare → linia din XML are Cont', async () => {
+    const p = salveazaProdus({ nume: 'Servicii', cod: null, pretUnitar: 100, cotaTVA: 21, pragAlerta: null, contVanzare: '704' });
+    salveazaFactura(facturaTest, null, [p.id]);
+
+    const raspuns = await GET(cerere('?luna=2026-06'));
+    const zip = await JSZip.loadAsync(await raspuns.arrayBuffer());
+    const xml = await zip.file('F_14399840_FM-42_15.06.2026.xml')!.async('string');
+    expect(xml).toContain('<Cont>704</Cont>');
+  });
+
+  it('produs fără cont sau șters → linia rămâne fără Cont', async () => {
+    salveazaFactura(facturaTest, null, ['produs-sters']);
+    const raspuns = await GET(cerere('?luna=2026-06'));
+    const zip = await JSZip.loadAsync(await raspuns.arrayBuffer());
+    const xml = await zip.file('F_14399840_FM-42_15.06.2026.xml')!.async('string');
+    expect(xml).not.toContain('<Cont>');
   });
 });

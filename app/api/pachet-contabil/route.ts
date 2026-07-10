@@ -3,6 +3,7 @@ import JSZip from 'jszip';
 import { z } from 'zod';
 import { citesteFacturi } from '../../../lib/server/facturi-stocate';
 import { citesteCheltuieli } from '../../../lib/server/cheltuieli-stocate';
+import { citesteProduse } from '../../../lib/server/produse-stocate';
 import { citesteXmlPrimit } from '../../../lib/server/facturi-primite';
 import { miscariLuna } from '../../../lib/pachet-contabil';
 import { dataSaga, genereazaSagaXml } from '../../../lib/export/saga';
@@ -27,10 +28,11 @@ export async function GET(cerere: Request): Promise<Response> {
   }
   const luna = parsat.data;
 
-  let facturi, cheltuieli;
+  let facturi, cheltuieli, produse;
   try {
     facturi = citesteFacturi();
     cheltuieli = citesteCheltuieli();
+    produse = citesteProduse();
   } catch (e) {
     return NextResponse.json(
       { eroare: e instanceof Error ? e.message : 'Citirea datelor a eșuat' },
@@ -39,13 +41,16 @@ export async function GET(cerere: Request): Promise<Response> {
   }
   const miscari = miscariLuna(facturi, cheltuieli, luna);
 
+  const contProdus = new Map(produse.map((p) => [p.id, p.contVanzare]));
+
   if (miscari.emiseInLuna.length === 0 && miscari.randuriRegistru.length === 0) {
     return NextResponse.json({ eroare: `Nicio mișcare în luna ${luna}.` }, { status: 404 });
   }
 
   const zip = new JSZip();
   for (const f of miscari.emiseInLuna) {
-    zip.file(numeFisierSaga(f), genereazaSagaXml([f]));
+    const conturi = f.produseLinii?.map((id) => (id ? (contProdus.get(id) ?? null) : null));
+    zip.file(numeFisierSaga(f), genereazaSagaXml([f], conturi));
   }
   // Intrările: cheltuielile lunii cu XML e-Factura, convertite în format Saga.
   // FurnizorCIF ≠ CIF-ul firmei → Saga le importă automat în Intrări.

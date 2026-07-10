@@ -58,6 +58,15 @@ describe('GET/POST /api/produse', () => {
     expect((await raspuns.json()).eroare).toBe('Există deja un produs cu numele acesta.');
     expect((await (await GET()).json()).produse).toHaveLength(1);
   });
+
+  it('contVanzare se salvează; absent sau gol → null', async () => {
+    const cuCont = await (await POST(cerere('POST', { ...bodyValid, contVanzare: '704' }))).json();
+    expect(cuCont.produs.contVanzare).toBe('704');
+    const faraCont = await (await POST(cerere('POST', { ...bodyValid, nume: 'Alt produs' }))).json();
+    expect(faraCont.produs.contVanzare).toBeNull();
+    const gol = await (await POST(cerere('POST', { ...bodyValid, nume: 'Al treilea', contVanzare: '  ' }))).json();
+    expect(gol.produs.contVanzare).toBeNull();
+  });
 });
 
 describe('DELETE /api/produse', () => {
