@@ -66,3 +66,24 @@ export const CheltuialaSchema = z.object({
 });
 
 export type Cheltuiala = z.infer<typeof CheltuialaSchema>;
+
+export const ProdusSchema = z.object({
+  id: z.string(),
+  nume: z.string(),
+  cod: z.string().nullable(),
+  pretUnitar: z.number(),
+  cotaTVA: z.number(),
+  pragAlerta: z.number().nullable(),
+});
+
+export const MiscareStocSchema = z.object({
+  id: z.string(),
+  produsId: z.string(),
+  tip: z.enum(['intrare', 'iesire']),
+  cantitate: z.number(),
+  data: z.string(),
+  motiv: z.string(),
+});
+
+export type Produs = z.infer<typeof ProdusSchema>;
+export type MiscareStoc = z.infer<typeof MiscareStocSchema>;
