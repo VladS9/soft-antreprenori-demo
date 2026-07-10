@@ -59,6 +59,8 @@ export async function GET(cerere: Request): Promise<Response> {
     } catch {
       continue; // XML necitibil — cheltuiala rămâne doar în registru
     }
+    // fără CIF de furnizor numele ar ieși F__… și scanner-ul Saga l-ar ignora
+    if (!facturaPrimita.furnizor.cui) continue;
     zip.file(numeFisierSaga(facturaPrimita), genereazaSagaXml([facturaPrimita]));
   }
   if (miscari.randuriRegistru.length > 0) {

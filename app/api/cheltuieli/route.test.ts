@@ -107,6 +107,18 @@ describe('POST /api/cheltuieli', () => {
     expect(citesteXmlPrimit(cheltuiala.id)).toContain('CIUS-RO');
   });
 
+  it('scrierea fișierului XML eșuează → rollback: 500 și nicio cheltuială', async () => {
+    // părintele dosarului e un FIȘIER obișnuit → mkdirSync aruncă la salvare
+    const blocaj = join(dosar, 'blocaj');
+    writeFileSync(blocaj, 'nu sunt dosar', 'utf-8');
+    process.env.DOSAR_FACTURI_PRIMITE = join(blocaj, 'facturi-primite');
+
+    const raspuns = await POST(cerere('POST', { ...bodyValid, xml: xmlValid() }));
+
+    expect(raspuns.status).toBe(500);
+    expect((await (await GET()).json()).cheltuieli).toEqual([]);
+  });
+
   it('cu XML invalid → 400 și nimic salvat', async () => {
     const raspuns = await POST(cerere('POST', { ...bodyValid, xml: '<nu-e-factura/>' }));
     expect(raspuns.status).toBe(400);

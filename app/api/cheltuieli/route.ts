@@ -101,7 +101,11 @@ export async function DELETE(cerere: Request): Promise<Response> {
 
   try {
     stergeCheltuiala(parsat.data.id);
-    stergeXmlPrimit(parsat.data.id);
+    try {
+      stergeXmlPrimit(parsat.data.id);
+    } catch {
+      // cheltuiala e deja ștearsă; un .xml orfan e inofensiv (id-urile nu se refolosesc)
+    }
     return NextResponse.json({ ok: true });
   } catch (e) {
     const status = e instanceof CheltuialaInexistenta ? 404 : 500;
