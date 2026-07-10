@@ -127,7 +127,7 @@ export default function Proiecte() {
         <p className="descriere">
           Profitabilitate pe proiect: venituri (fără TVA) minus cheltuieli. Pui numele proiectului
           pe factură la emitere; cheltuielile le adaugi aici — de mână sau din XML e-Factura.{' '}
-          <Link href="/">← Emitere</Link> · <Link href="/cash-flow">Cash-flow</Link>
+          <Link href="/">← Emitere</Link> · <Link href="/cash-flow">Cash-flow</Link> · <Link href="/stocuri">Stocuri</Link>
         </p>
       </header>
 

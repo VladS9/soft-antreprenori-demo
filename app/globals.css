@@ -756,3 +756,10 @@ h1 {
   color: var(--rosu);
   font-weight: 600;
 }
+
+/* Stocuri: stocul negativ — galben de atenție (sub prag folosește celula-rosu). */
+.stoc-negativ {
+  color: var(--galben-inchis);
+  background: var(--galben-pal);
+  font-weight: 600;
+}

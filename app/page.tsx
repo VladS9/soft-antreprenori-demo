@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import type { FacturaExtrasa, LinieFactura } from '../lib/types';
+import type { FacturaExtrasa, LinieFactura, Produs } from '../lib/types';
 import { valideazaFactura } from '../lib/validation/facturi';
 
 interface Firma {
@@ -16,6 +16,7 @@ interface LinieForm {
   cantitate: number;
   pretUnitar: number;
   cotaTVA: number;
+  produsId: string | null;
 }
 
 const COTE = [21, 11, 0];
@@ -66,8 +67,9 @@ export default function Emitere() {
   const [dataScadenta, setDataScadenta] = useState('');
   const [proiect, setProiect] = useState('');
   const [proiecte, setProiecte] = useState<string[]>([]);
+  const [produse, setProduse] = useState<Produs[]>([]);
   const [linii, setLinii] = useState<LinieForm[]>([
-    { descriere: '', cantitate: 1, pretUnitar: 0, cotaTVA: 21 },
+    { descriere: '', cantitate: 1, pretUnitar: 0, cotaTVA: 21, produsId: null },
   ]);
 
   useEffect(() => {
@@ -81,6 +83,10 @@ export default function Emitere() {
       .then((r) => r.json())
       .then((body) => setProiecte(body.proiecte ?? []))
       .catch(() => {}); // autocomplete-ul e opțional; fără el formularul merge
+    fetch('/api/produse')
+      .then((r) => r.json())
+      .then((body) => setProduse(body.produse ?? []))
+      .catch(() => {}); // catalogul e opțional; fără el emiterea merge
   }, []);
 
   function salveazaFirmaMea(f: Firma) {
@@ -146,7 +152,11 @@ export default function Emitere() {
     const r = await fetch('/api/emite', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ factura, proiect: proiect.trim() || null }),
+      body: JSON.stringify({
+        factura,
+        proiect: proiect.trim() || null,
+        produseLinii: linii.map((l) => l.produsId),
+      }),
     });
     if (!r.ok) {
       alert('Generarea a eșuat. Verifică datele facturii.');
@@ -173,7 +183,7 @@ export default function Emitere() {
           Completezi datele, aplicația calculează totalurile și îți dă XML-ul e-Factura de urcat
           în SPV. Datele firmei tale rămân salvate în browserul tău.{' '}
           <Link href="/cash-flow">Vezi cash-flow →</Link> ·{' '}
-          <Link href="/proiecte">Proiecte →</Link>
+          <Link href="/proiecte">Proiecte →</Link> · <Link href="/stocuri">Stocuri →</Link>
         </p>
       </header>
 
@@ -269,6 +279,13 @@ export default function Emitere() {
         </label>
       </div>
 
+      {/* datalist pentru produse — ascuns din markup, folosit de input-ul de descriere */}
+      <datalist id="lista-produse">
+        {produse.map((p) => (
+          <option key={p.id} value={p.nume} />
+        ))}
+      </datalist>
+
       <div className="tabel-scroll">
         <table className="tabel-facturi">
           <thead>
@@ -288,8 +305,22 @@ export default function Emitere() {
                 <td>
                   <input
                     aria-label={`Linia ${i + 1}: descriere`}
+                    list="lista-produse"
                     value={l.descriere}
-                    onChange={(e) => actualizeazaLinie(i, { descriere: e.target.value })}
+                    onChange={(e) => {
+                      const nume = e.target.value;
+                      const produs = produse.find((p) => p.nume === nume);
+                      if (produs) {
+                        actualizeazaLinie(i, {
+                          descriere: nume,
+                          produsId: produs.id,
+                          pretUnitar: produs.pretUnitar,
+                          cotaTVA: produs.cotaTVA,
+                        });
+                      } else {
+                        actualizeazaLinie(i, { descriere: nume, produsId: null });
+                      }
+                    }}
                     placeholder="Produs sau serviciu"
                   />
                 </td>
@@ -347,7 +378,7 @@ export default function Emitere() {
                   type="button"
                   className="adauga-linie"
                   onClick={() =>
-                    setLinii((v) => [...v, { descriere: '', cantitate: 1, pretUnitar: 0, cotaTVA: 21 }])
+                    setLinii((v) => [...v, { descriere: '', cantitate: 1, pretUnitar: 0, cotaTVA: 21, produsId: null }])
                   }
                 >
                   + Adaugă linie

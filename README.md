@@ -23,6 +23,8 @@ validare, model de facturi și integrare ANAF.
   registrul de casă (Excel), descărcat de pe pagina de cash-flow
 - Trimitere e-Factura în SPV cu un click, cu stare pe factură (cere
   certificat digital + aplicație OAuth ANAF — pașii în `docs/ghid-spv.md`)
+- Stocuri: catalog de produse, intrări/ieșiri cu istoric, scădere automată
+  la emitere, alerte sub prag (pagina `/stocuri`)
 
 ## Pornire
 
@@ -41,5 +43,3 @@ Include testul de rotund complet: XML-ul generat e citit înapoi de parserul
 e-Factura fără pierderi.
 
 ## Urmează (din spec)
-
-- Stocuri
