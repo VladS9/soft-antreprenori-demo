@@ -34,13 +34,15 @@ merită reparat și acolo (cod duplicat, decizie asumată la 2026-07-09).
 
 1. ✅ **MVP emitere** (făcut): formular, autocomplete ANAF, XML e-Factura
    CIUS-RO descărcat manual pentru SPV, print/PDF.
-2. **Cash-flow simplu** din datele proprii: total emis, încasat/de încasat
-   (cere marcarea plăților pe facturi + stocare locală), grafice. Fără Open
-   Banking la început — scump și reglementat.
-3. **Profitabilitate pe proiect** — câmp proiect pe facturi + agregare.
+2. ✅ **Cash-flow simplu** (făcut 2026-07-09): marcarea plăților pe facturi,
+   stocare în date/facturi.json, pagina /cash-flow cu cifre + grafic pe
+   luni. Fără Open Banking la început — scump și reglementat.
+3. ✅ **Profitabilitate pe proiect** (făcut 2026-07-09): câmp proiect pe
+   facturi + cheltuieli (manual sau din XML e-Factura) + pagina /proiecte.
    Diferențiatorul real față de SmartBill/Oblio/FGO.
-4. **Pachetul lunar pentru contabil** — generatorul Saga există în
-   lib/export/saga.ts; de adăugat arhivarea și registrul de casă.
+4. ✅ **Pachetul lunar pentru contabil** (făcut 2026-07-10): ZIP cu XML
+   Saga + registrul de casă (Excel), buton pe /cash-flow. Formatul Saga
+   rămâne de validat într-o instalare reală.
 5. **SPV automat** — certificat digital calificat + OAuth ANAF; birocrație
    de săptămâni, are sens odată cu conturile de utilizator.
 6. **Stocuri** — ultimul; piață separată, competiție matură.
