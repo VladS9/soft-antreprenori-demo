@@ -43,8 +43,10 @@ merită reparat și acolo (cod duplicat, decizie asumată la 2026-07-09).
 4. ✅ **Pachetul lunar pentru contabil** (făcut 2026-07-10): ZIP cu XML
    Saga + registrul de casă (Excel), buton pe /cash-flow. Formatul Saga
    rămâne de validat într-o instalare reală.
-5. **SPV automat** — certificat digital calificat + OAuth ANAF; birocrație
-   de săptămâni, are sens odată cu conturile de utilizator.
+5. ✅ **SPV automat** (cod făcut 2026-07-10): OAuth ANAF cu anti-CSRF,
+   trimitere + verificare stare, coloană SPV pe cash-flow. Activare prin
+   env când există certificatul + aplicația OAuth — pașii în
+   docs/ghid-spv.md; validarea pe mediul de test ANAF e blocată pe acte.
 6. **Stocuri** — ultimul; piață separată, competiție matură.
 
 ## Concurență (verificat 2026-07-09)
