@@ -62,13 +62,13 @@ describe('GET/POST /api/produse', () => {
 
 describe('DELETE /api/produse', () => {
   it('produs fără mișcări → șters', async () => {
-    const p = salveazaProdus(bodyValid);
+    const p = salveazaProdus({ ...bodyValid, contVanzare: null });
     expect((await DELETE(cerere('DELETE', { id: p.id }))).status).toBe(200);
     expect((await (await GET()).json()).produse).toEqual([]);
   });
 
   it('produs cu mișcări → 409, rămâne pe loc', async () => {
-    const p = salveazaProdus(bodyValid);
+    const p = salveazaProdus({ ...bodyValid, contVanzare: null });
     salveazaMiscare({ produsId: p.id, tip: 'intrare', cantitate: 5, data: '2026-07-10', motiv: 'Recepție' });
     expect((await DELETE(cerere('DELETE', { id: p.id }))).status).toBe(409);
     expect((await (await GET()).json()).produse).toHaveLength(1);

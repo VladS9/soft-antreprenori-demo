@@ -20,7 +20,7 @@ beforeEach(() => {
   dosar = mkdtempSync(join(tmpdir(), 'api-miscari-test-'));
   process.env.CALE_PRODUSE = join(dosar, 'produse.json');
   process.env.CALE_MISCARI = join(dosar, 'miscari-stoc.json');
-  produsId = salveazaProdus({ nume: 'Gresie', cod: null, pretUnitar: 35, cotaTVA: 21, pragAlerta: null }).id;
+  produsId = salveazaProdus({ nume: 'Gresie', cod: null, pretUnitar: 35, cotaTVA: 21, pragAlerta: null, contVanzare: null }).id;
 });
 
 afterEach(() => {

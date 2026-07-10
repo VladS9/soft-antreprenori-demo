@@ -96,7 +96,7 @@ describe('POST /api/emite', () => {
   });
 
   it('cu produseLinii → mișcare de ieșire cu motivul facturii', async () => {
-    const p = salveazaProdus({ nume: 'Servicii', cod: null, pretUnitar: 100, cotaTVA: 21, pragAlerta: null });
+    const p = salveazaProdus({ nume: 'Servicii', cod: null, pretUnitar: 100, cotaTVA: 21, pragAlerta: null, contVanzare: null });
     const raspuns = await POST(cerere({ factura, produseLinii: [p.id] }));
     expect(raspuns.status).toBe(200);
     const miscari = citesteMiscari();
@@ -133,7 +133,7 @@ describe('POST /api/emite', () => {
   });
 
   it('cantitate negativă pe linie → nicio mișcare pentru ea', async () => {
-    const p = salveazaProdus({ nume: 'Servicii', cod: null, pretUnitar: 100, cotaTVA: 21, pragAlerta: null });
+    const p = salveazaProdus({ nume: 'Servicii', cod: null, pretUnitar: 100, cotaTVA: 21, pragAlerta: null, contVanzare: null });
     const facturaCuNegativ = {
       ...factura,
       linii: [{ ...factura.linii[0], cantitate: -1 }],
@@ -144,7 +144,7 @@ describe('POST /api/emite', () => {
   });
 
   it('două linii → mișcare doar pentru linia cu produs, cu cantitatea corectă', async () => {
-    const p = salveazaProdus({ nume: 'Servicii', cod: null, pretUnitar: 100, cotaTVA: 21, pragAlerta: null });
+    const p = salveazaProdus({ nume: 'Servicii', cod: null, pretUnitar: 100, cotaTVA: 21, pragAlerta: null, contVanzare: null });
     const facturaDouaLinii = {
       ...factura,
       linii: [

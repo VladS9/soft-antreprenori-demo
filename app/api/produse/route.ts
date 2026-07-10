@@ -46,7 +46,7 @@ export async function POST(cerere: Request): Promise<Response> {
     if (citesteProduse().some((p) => p.nume === parsat.data.nume)) {
       return NextResponse.json({ eroare: 'Există deja un produs cu numele acesta.' }, { status: 409 });
     }
-    return NextResponse.json({ produs: salveazaProdus(parsat.data) }, { status: 201 });
+    return NextResponse.json({ produs: salveazaProdus({ ...parsat.data, contVanzare: null }) }, { status: 201 });
   } catch (e) {
     return NextResponse.json({ eroare: mesajEroare(e, 'Salvarea produsului a eșuat') }, { status: 500 });
   }

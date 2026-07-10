@@ -11,6 +11,7 @@ const produsTest: Omit<Produs, 'id'> = {
   pretUnitar: 35.05,
   cotaTVA: 21,
   pragAlerta: 10,
+  contVanzare: null,
 };
 
 let dosar: string;

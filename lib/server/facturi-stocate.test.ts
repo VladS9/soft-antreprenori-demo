@@ -100,6 +100,23 @@ describe('salveazaFactura', () => {
     writeFileSync(cale, JSON.stringify(brut), 'utf-8');
     expect(citesteFacturi()[0]).toEqual({ ...emisa, proiect: null });
   });
+
+  it('fără produseLinii → null', () => {
+    expect(salveazaFactura(facturaTest).produseLinii).toBeNull();
+  });
+
+  it('cu produseLinii → salvate și citite înapoi', () => {
+    salveazaFactura(facturaTest, null, ['produs-1']);
+    expect(citesteFacturi()[0].produseLinii).toEqual(['produs-1']);
+  });
+
+  it('facturi vechi fără câmpul produseLinii se citesc cu null', () => {
+    const emisa = salveazaFactura(facturaTest);
+    const brut = JSON.parse(readFileSync(cale, 'utf-8'));
+    delete brut[0].produseLinii;
+    writeFileSync(cale, JSON.stringify(brut), 'utf-8');
+    expect(citesteFacturi()[0]).toEqual({ ...emisa, produseLinii: null });
+  });
 });
 
 describe('marcheazaIncasata', () => {

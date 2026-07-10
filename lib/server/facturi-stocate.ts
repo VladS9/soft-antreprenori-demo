@@ -15,7 +15,11 @@ export function citesteFacturi(): FacturaEmisa[] {
   return citesteColectie(caleFisier(), SchemaFacturi);
 }
 
-export function salveazaFactura(f: FacturaExtrasa, proiect: string | null = null): FacturaEmisa {
+export function salveazaFactura(
+  f: FacturaExtrasa,
+  proiect: string | null = null,
+  produseLinii: (string | null)[] | null = null,
+): FacturaEmisa {
   const facturi = citesteFacturi(); // aruncă pe fișier corupt → nu suprascriem niciodată
   const emisa: FacturaEmisa = {
     ...f,
@@ -23,6 +27,7 @@ export function salveazaFactura(f: FacturaExtrasa, proiect: string | null = null
     dataIncasarii: null,
     proiect,
     spv: { stare: 'netrimisa', idIncarcare: null, mesaj: null },
+    produseLinii,
   };
   facturi.push(emisa);
   scrieColectie(caleFisier(), facturi);

@@ -22,6 +22,7 @@ function produs(schimbari: Partial<Produs>): Produs {
     pretUnitar: 35,
     cotaTVA: 21,
     pragAlerta: null,
+    contVanzare: null,
     ...schimbari,
   };
 }
