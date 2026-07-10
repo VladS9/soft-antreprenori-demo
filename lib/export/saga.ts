@@ -11,8 +11,14 @@ import type { FacturaExtrasa } from '../types';
  * firmei. Rămâne de făcut un import de probă într-o instalare reală.
  */
 
+// Saga (FoxPro, Windows-1250) nu cunoaște Ș/Ț „cu virgulă" (U+0218–021B) —
+// doar varianta veche cu sedilă; fără conversie apar „?" la import.
+function sedila(s: string): string {
+  return s.replace(/Ș/g, 'Ş').replace(/ș/g, 'ş').replace(/Ț/g, 'Ţ').replace(/ț/g, 'ţ');
+}
+
 function escapeXml(s: string): string {
-  return s
+  return sedila(s)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')

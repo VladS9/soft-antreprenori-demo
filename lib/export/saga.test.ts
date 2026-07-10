@@ -64,4 +64,11 @@ describe('genereazaSagaXml', () => {
     expect(xml).toContain('FURNIZOR &amp; CO SRL');
     expect(xml).not.toContain('FURNIZOR & CO');
   });
+  it('diacriticele cu virgulă devin cu sedilă — Saga/FoxPro e pe Windows-1250', () => {
+    const xml = genereazaSagaXml([
+      { ...FACTURA, client: { nume: 'ȚESĂTORIA ARGEȘ șț SRL', cui: 'RO18547290' } },
+    ]);
+    expect(xml).toContain('ŢESĂTORIA ARGEŞ şţ SRL');
+    expect(xml).not.toMatch(/[ȘșȚț]/);
+  });
 });
