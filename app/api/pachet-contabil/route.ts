@@ -32,7 +32,9 @@ export async function GET(cerere: Request): Promise<Response> {
 
   const zip = new JSZip();
   if (miscari.emiseInLuna.length > 0) {
-    zip.file(`facturi-emise-saga-${luna}.xml`, genereazaSagaXml(miscari.emiseInLuna));
+    // convenția Saga: fișierele de facturi încep cu F_<cif> (manual.sagasoft.ro, Import date)
+    const cif = miscari.emiseInLuna[0].furnizor.cui.trim().replace(/^ro/i, '');
+    zip.file(`F_${cif}_iesiri_${luna}.xml`, genereazaSagaXml(miscari.emiseInLuna));
   }
   if (miscari.randuriRegistru.length > 0) {
     zip.file(

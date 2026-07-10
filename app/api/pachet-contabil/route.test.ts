@@ -80,8 +80,8 @@ describe('GET /api/pachet-contabil', () => {
 
     const zip = await JSZip.loadAsync(await raspuns.arrayBuffer());
     const nume = Object.keys(zip.files).sort();
-    expect(nume).toEqual(['facturi-emise-saga-2026-06.xml', 'registru-casa-2026-06.xlsx']);
-    const xml = await zip.file('facturi-emise-saga-2026-06.xml')!.async('string');
+    expect(nume).toEqual(['F_14399840_iesiri_2026-06.xml', 'registru-casa-2026-06.xlsx']);
+    const xml = await zip.file('F_14399840_iesiri_2026-06.xml')!.async('string');
     expect(xml).toContain('FM 42');
     expect(xml).toContain('CLIENT SRL');
   });
