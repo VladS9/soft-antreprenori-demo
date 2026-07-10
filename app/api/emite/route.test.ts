@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, it, expect } from 'vitest';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { POST } from './route';
+import { salveazaProdus } from '../../../lib/server/produse-stocate';
+import { citesteMiscari } from '../../../lib/server/miscari-stocate';
 
 const factura = {
   furnizor: { nume: 'FIRMA MEA SRL', cui: 'RO14399840' },
@@ -37,11 +39,15 @@ beforeEach(() => {
   dosar = mkdtempSync(join(tmpdir(), 'emite-test-'));
   cale = join(dosar, 'facturi.json');
   process.env.CALE_FACTURI = cale;
+  process.env.CALE_PRODUSE = join(dosar, 'produse.json');
+  process.env.CALE_MISCARI = join(dosar, 'miscari-stoc.json');
 });
 
 afterEach(() => {
   rmSync(dosar, { recursive: true, force: true });
   delete process.env.CALE_FACTURI;
+  delete process.env.CALE_PRODUSE;
+  delete process.env.CALE_MISCARI;
 });
 
 describe('POST /api/emite', () => {
@@ -87,5 +93,42 @@ describe('POST /api/emite', () => {
     const salvate = JSON.parse(readFileSync(cale, 'utf-8'));
     expect(salvate[0].proiect).toBeNull();
     expect(salvate[1].proiect).toBeNull();
+  });
+
+  it('cu produseLinii → mișcare de ieșire cu motivul facturii', async () => {
+    const p = salveazaProdus({ nume: 'Servicii', cod: null, pretUnitar: 100, cotaTVA: 21, pragAlerta: null });
+    const raspuns = await POST(cerere({ factura, produseLinii: [p.id] }));
+    expect(raspuns.status).toBe(200);
+    const miscari = citesteMiscari();
+    expect(miscari).toHaveLength(1);
+    expect(miscari[0]).toMatchObject({
+      produsId: p.id,
+      tip: 'iesire',
+      cantitate: 1,
+      data: factura.dataEmitere,
+      motiv: 'Factura FM-42',
+    });
+  });
+
+  it('linie fără produs (null) → nicio mișcare pentru ea', async () => {
+    await POST(cerere({ factura, produseLinii: [null] }));
+    expect(citesteMiscari()).toEqual([]);
+  });
+
+  it('produseLinii cu lungime greșită → 400 și nimic salvat', async () => {
+    const raspuns = await POST(cerere({ factura, produseLinii: [null, null] }));
+    expect(raspuns.status).toBe(400);
+    expect(existsSync(cale) ? JSON.parse(readFileSync(cale, 'utf-8')) : []).toEqual([]);
+  });
+
+  it('produs inexistent → 400 și nimic salvat', async () => {
+    const raspuns = await POST(cerere({ factura, produseLinii: ['nu-exista'] }));
+    expect(raspuns.status).toBe(400);
+    expect((await raspuns.json()).eroare).toContain('nu-exista');
+  });
+
+  it('fără produseLinii → comportament neschimbat, nicio mișcare', async () => {
+    await POST(cerere({ factura }));
+    expect(citesteMiscari()).toEqual([]);
   });
 });
