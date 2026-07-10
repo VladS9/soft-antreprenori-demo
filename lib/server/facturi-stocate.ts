@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { FacturaEmisaSchema, type FacturaEmisa, type FacturaExtrasa } from '../types';
+import { FacturaEmisaSchema, type FacturaEmisa, type FacturaExtrasa, type Spv } from '../types';
 import { citesteColectie, scrieColectie } from './stocare';
 
 export class FacturaInexistenta extends Error {}
@@ -17,7 +17,13 @@ export function citesteFacturi(): FacturaEmisa[] {
 
 export function salveazaFactura(f: FacturaExtrasa, proiect: string | null = null): FacturaEmisa {
   const facturi = citesteFacturi(); // aruncă pe fișier corupt → nu suprascriem niciodată
-  const emisa: FacturaEmisa = { ...f, id: randomUUID(), dataIncasarii: null, proiect };
+  const emisa: FacturaEmisa = {
+    ...f,
+    id: randomUUID(),
+    dataIncasarii: null,
+    proiect,
+    spv: { stare: 'netrimisa', idIncarcare: null, mesaj: null },
+  };
   facturi.push(emisa);
   scrieColectie(caleFisier(), facturi);
   return emisa;
@@ -28,6 +34,15 @@ export function marcheazaIncasata(id: string, dataIncasarii: string | null): Fac
   const factura = facturi.find((f) => f.id === id);
   if (!factura) throw new FacturaInexistenta(`Nu există factură cu id-ul ${id}`);
   factura.dataIncasarii = dataIncasarii;
+  scrieColectie(caleFisier(), facturi);
+  return factura;
+}
+
+export function actualizeazaSpv(id: string, spv: Spv): FacturaEmisa {
+  const facturi = citesteFacturi();
+  const factura = facturi.find((f) => f.id === id);
+  if (!factura) throw new FacturaInexistenta(`Nu există factură cu id-ul ${id}`);
+  factura.spv = spv;
   scrieColectie(caleFisier(), facturi);
   return factura;
 }

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import type { FacturaExtrasa } from '../types';
 import {
   FacturaInexistenta,
+  actualizeazaSpv,
   citesteFacturi,
   marcheazaIncasata,
   salveazaFactura,
@@ -118,5 +119,39 @@ describe('marcheazaIncasata', () => {
 
   it('id inexistent → FacturaInexistenta', () => {
     expect(() => marcheazaIncasata('nu-exista', '2026-07-15')).toThrow(FacturaInexistenta);
+  });
+});
+
+describe('actualizeazaSpv', () => {
+  it('factura nouă are spv netrimisă implicit', () => {
+    const emisa = salveazaFactura(facturaTest);
+    expect(emisa.spv).toEqual({ stare: 'netrimisa', idIncarcare: null, mesaj: null });
+  });
+
+  it('setează starea SPV și persistă', () => {
+    const emisa = salveazaFactura(facturaTest);
+    actualizeazaSpv(emisa.id, { stare: 'in_curs', idIncarcare: '5006096656', mesaj: null });
+    expect(citesteFacturi()[0].spv).toEqual({
+      stare: 'in_curs',
+      idIncarcare: '5006096656',
+      mesaj: null,
+    });
+  });
+
+  it('id inexistent → FacturaInexistenta', () => {
+    expect(() =>
+      actualizeazaSpv('nu-exista', { stare: 'trimisa', idIncarcare: '1', mesaj: null }),
+    ).toThrow(FacturaInexistenta);
+  });
+
+  it('facturi vechi fără câmpul spv se citesc cu spv netrimisă', () => {
+    const emisa = salveazaFactura(facturaTest);
+    const brut = JSON.parse(readFileSync(cale, 'utf-8'));
+    delete brut[0].spv;
+    writeFileSync(cale, JSON.stringify(brut), 'utf-8');
+    expect(citesteFacturi()[0]).toEqual({
+      ...emisa,
+      spv: { stare: 'netrimisa', idIncarcare: null, mesaj: null },
+    });
   });
 });

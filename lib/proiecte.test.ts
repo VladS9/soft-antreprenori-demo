@@ -20,6 +20,7 @@ function factura(schimbari: Partial<FacturaEmisa>): FacturaEmisa {
     total: 121,
     moneda: 'RON',
     incredereScazuta: [],
+    spv: { stare: 'netrimisa' as const, idIncarcare: null, mesaj: null },
     ...schimbari,
   };
 }

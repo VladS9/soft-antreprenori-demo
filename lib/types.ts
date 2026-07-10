@@ -31,14 +31,22 @@ export const RezultatExtractieSchema = z.object({
   factura: FacturaExtrasaSchema.nullable(),
 });
 
+export const SpvSchema = z.object({
+  stare: z.enum(['netrimisa', 'in_curs', 'trimisa', 'eroare']),
+  idIncarcare: z.string().nullable(),
+  mesaj: z.string().nullable(),
+});
+
 export const FacturaEmisaSchema = FacturaExtrasaSchema.extend({
   id: z.string(),
   dataIncasarii: z.string().nullable(),
   proiect: z.string().nullable().default(null),
+  spv: SpvSchema.default({ stare: 'netrimisa', idIncarcare: null, mesaj: null }),
 });
 
 export type LinieFactura = z.infer<typeof LinieFacturaSchema>;
 export type FacturaExtrasa = z.infer<typeof FacturaExtrasaSchema>;
+export type Spv = z.infer<typeof SpvSchema>;
 export type FacturaEmisa = z.infer<typeof FacturaEmisaSchema>;
 export type RezultatExtractie = z.infer<typeof RezultatExtractieSchema>;
 
