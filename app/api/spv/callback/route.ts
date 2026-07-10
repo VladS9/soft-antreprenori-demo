@@ -24,7 +24,7 @@ export async function GET(cerere: Request): Promise<Response> {
     await schimbaCodPeToken(cod);
     acasa.searchParams.set('spv', 'conectat');
     const raspuns = NextResponse.redirect(acasa, 307);
-    raspuns.cookies.delete('spv_state');
+    raspuns.cookies.delete({ name: 'spv_state', path: '/api/spv' });
     return raspuns;
   } catch {
     acasa.searchParams.set('spv', 'eroare');

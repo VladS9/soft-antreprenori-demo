@@ -10,6 +10,8 @@ import { GET as callbackGET } from './callback/route';
 import { POST as trimitePOST } from './trimite/route';
 import { GET as stareGET } from './stare/route';
 
+type ApelFetch = [string, { method?: string; headers: Record<string, string>; body?: unknown }];
+
 const facturaTest: FacturaExtrasa = {
   furnizor: { nume: 'FIRMA MEA SRL', cui: 'RO14399840' },
   client: { nume: 'CLIENT SRL', cui: 'RO18547290' },
@@ -180,7 +182,7 @@ describe('POST /api/spv/trimite', () => {
       mesaj: null,
     });
     expect(citesteFacturi()[0].spv.stare).toBe('in_curs');
-    const [url, init] = fetchFals.mock.calls[0];
+    const [url, init] = fetchFals.mock.calls[0] as unknown as ApelFetch;
     expect(url).toContain('/upload?standard=UBL&cif=14399840');
     expect(String(init.body)).toContain('CIUS-RO');
   });

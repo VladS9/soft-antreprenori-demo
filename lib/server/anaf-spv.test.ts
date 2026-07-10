@@ -12,6 +12,8 @@ import {
   urlAutorizare,
 } from './anaf-spv';
 
+type ApelFetch = [string, { method?: string; headers: Record<string, string>; body?: unknown }];
+
 const RASPUNS_UPLOAD_OK =
   '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
   '<header xmlns="mfp:anaf:dgti:spv:respUploadFisier:v1" dateResponse="202607101200" ExecutionStatus="0" index_incarcare="5006096656"/>';
@@ -97,7 +99,7 @@ describe('schimbaCodPeToken', () => {
 
     await schimbaCodPeToken('cod-123');
 
-    const [url, init] = fetchFals.mock.calls[0];
+    const [url, init] = fetchFals.mock.calls[0] as unknown as ApelFetch;
     expect(url).toBe('https://logincert.anaf.ro/anaf-oauth2/v1/token');
     const body = String(init.body);
     expect(body).toContain('grant_type=authorization_code');
@@ -125,7 +127,7 @@ describe('trimiteFactura', () => {
     const index = await trimiteFactura('<Invoice/>', 'RO14399840');
 
     expect(index).toBe('5006096656');
-    const [url, init] = fetchFals.mock.calls[0];
+    const [url, init] = fetchFals.mock.calls[0] as unknown as ApelFetch;
     expect(url).toBe('https://api.anaf.ro/test/FCTEL/rest/upload?standard=UBL&cif=14399840');
     expect(init.method).toBe('POST');
     expect(init.headers['Content-Type']).toBe('text/xml');
@@ -190,7 +192,7 @@ describe('stareFactura', () => {
     const rezultat = await stareFactura('5006096656');
 
     expect(rezultat).toEqual({ stare: 'ok', idDescarcare: '3008662942' });
-    expect(fetchFals.mock.calls[0][0]).toBe(
+    expect((fetchFals.mock.calls[0] as unknown as ApelFetch)[0]).toBe(
       'https://api.anaf.ro/test/FCTEL/rest/stareMesaj?id_incarcare=5006096656',
     );
   });
