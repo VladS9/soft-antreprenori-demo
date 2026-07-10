@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { actualizeazaSpv, citesteFacturi } from '../../../../lib/server/facturi-stocate';
-import { EroareAnaf, stareFactura } from '../../../../lib/server/anaf-spv';
+import { EroareAnaf, esteConfigurat, stareFactura } from '../../../../lib/server/anaf-spv';
 import type { Spv } from '../../../../lib/types';
 
 function mapeazaStarea(stareAnaf: string, curent: Spv): Spv {
@@ -12,6 +12,12 @@ function mapeazaStarea(stareAnaf: string, curent: Spv): Spv {
 }
 
 export async function GET(cerere: Request): Promise<Response> {
+  if (!esteConfigurat()) {
+    return NextResponse.json(
+      { eroare: 'SPV neconfigurat: lipsesc ANAF_CLIENT_ID / ANAF_CLIENT_SECRET. Vezi docs/ghid-spv.md.' },
+      { status: 503 },
+    );
+  }
   const id = new URL(cerere.url).searchParams.get('id');
   if (!id) return NextResponse.json({ eroare: 'Aștept ?id={idFactura}' }, { status: 400 });
 

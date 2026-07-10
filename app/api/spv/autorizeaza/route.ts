@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { esteConfigurat, urlAutorizare } from '../../../../lib/server/anaf-spv';
 
@@ -8,5 +9,8 @@ export async function GET(): Promise<Response> {
       { status: 503 },
     );
   }
-  return NextResponse.redirect(urlAutorizare(), 307);
+  const state = randomUUID();
+  const raspuns = NextResponse.redirect(urlAutorizare(state), 307);
+  raspuns.cookies.set('spv_state', state, { httpOnly: true, sameSite: 'lax', path: '/api/spv', maxAge: 600 });
+  return raspuns;
 }

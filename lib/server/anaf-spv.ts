@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { XMLParser } from 'fast-xml-parser';
 
@@ -56,18 +56,19 @@ function scrieToken(token: TokenSpv): void {
   renameSync(temp, cale);
 }
 
-export function urlAutorizare(): string {
+export function urlAutorizare(state: string): string {
   const c = config();
   const parametri = new URLSearchParams({
     response_type: 'code',
     client_id: c.clientId,
     redirect_uri: c.redirectUri,
     token_content_type: 'jwt',
+    state,
   });
   return `${URL_AUTHORIZE}?${parametri}`;
 }
 
-async function cereToken(parametri: URLSearchParams): Promise<void> {
+async function cereToken(parametri: URLSearchParams, esteReimprospatare = false): Promise<void> {
   const c = config();
   parametri.set('client_id', c.clientId);
   parametri.set('client_secret', c.clientSecret);
@@ -77,7 +78,13 @@ async function cereToken(parametri: URLSearchParams): Promise<void> {
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: parametri.toString(),
   });
-  if (!r.ok) throw new EroareAnaf(`ANAF a răspuns ${r.status} la cererea de token`);
+  if (!r.ok) {
+    if (esteReimprospatare && r.status >= 400 && r.status < 500) {
+      rmSync(caleToken(), { force: true });
+      throw new EroareAnaf('Sesiunea SPV a expirat — reconectează-te la SPV din pagina de cash-flow.');
+    }
+    throw new EroareAnaf(`ANAF a răspuns ${r.status} la cererea de token`);
+  }
   const date = await r.json();
   if (!date.access_token || !date.refresh_token) {
     throw new EroareAnaf('Răspunsul ANAF la cererea de token nu conține token-urile așteptate');
@@ -101,7 +108,7 @@ export async function schimbaCodPeToken(cod: string): Promise<void> {
 
 async function reimprospateazaToken(): Promise<void> {
   const token = citesteToken();
-  await cereToken(new URLSearchParams({ grant_type: 'refresh_token', refresh_token: token.refreshToken }));
+  await cereToken(new URLSearchParams({ grant_type: 'refresh_token', refresh_token: token.refreshToken }), true);
 }
 
 // La 401 reîmprospătăm tokenul și reîncercăm o singură dată.
@@ -123,7 +130,7 @@ const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '' 
 
 export async function trimiteFactura(xml: string, cui: string): Promise<string> {
   const cif = cui.trim().replace(/^ro/i, '');
-  const r = await cereAutentificata(`${bazaRest()}/upload?standard=UBL&cif=${cif}`, {
+  const r = await cereAutentificata(`${bazaRest()}/upload?standard=UBL&cif=${encodeURIComponent(cif)}`, {
     method: 'POST',
     headers: { 'Content-Type': 'text/xml' },
     body: xml,
@@ -139,7 +146,7 @@ export async function trimiteFactura(xml: string, cui: string): Promise<string> 
 export async function stareFactura(
   idIncarcare: string,
 ): Promise<{ stare: string; idDescarcare: string | null }> {
-  const r = await cereAutentificata(`${bazaRest()}/stareMesaj?id_incarcare=${idIncarcare}`, {
+  const r = await cereAutentificata(`${bazaRest()}/stareMesaj?id_incarcare=${encodeURIComponent(idIncarcare)}`, {
     method: 'GET',
   });
   if (!r.ok) throw new EroareAnaf(`ANAF a răspuns ${r.status} la verificarea stării`);

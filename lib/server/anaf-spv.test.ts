@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -77,13 +77,14 @@ describe('esteConfigurat / esteAutorizat', () => {
 });
 
 describe('urlAutorizare', () => {
-  it('conține parametrii OAuth exacți', () => {
-    const url = new URL(urlAutorizare());
+  it('conține parametrii OAuth exacți, inclusiv state anti-CSRF', () => {
+    const url = new URL(urlAutorizare('stare-123'));
     expect(url.origin + url.pathname).toBe('https://logincert.anaf.ro/anaf-oauth2/v1/authorize');
     expect(url.searchParams.get('response_type')).toBe('code');
     expect(url.searchParams.get('client_id')).toBe('client-test');
     expect(url.searchParams.get('token_content_type')).toBe('jwt');
     expect(url.searchParams.get('redirect_uri')).toBe('http://localhost:3000/api/spv/callback');
+    expect(url.searchParams.get('state')).toBe('stare-123');
   });
 });
 
@@ -165,6 +166,18 @@ describe('trimiteFactura', () => {
     expect(String(initToken.body)).toContain('grant_type=refresh_token');
     const [, initRetry] = fetchFals.mock.calls[2];
     expect(initRetry.headers.Authorization).toBe('Bearer jwt-proaspat');
+  });
+
+  it('401 urmat de reîmprospătare respinsă cu 400 → token șters și mesaj de reconectare', async () => {
+    scrieTokenValid();
+    const fetchFals = vi
+      .fn()
+      .mockResolvedValueOnce(raspuns('expirat', 401))
+      .mockResolvedValueOnce(raspuns('refresh token invalid', 400));
+    vi.stubGlobal('fetch', fetchFals);
+
+    await expect(trimiteFactura('<Invoice/>', 'RO14399840')).rejects.toThrow(/reconectează-te/);
+    expect(existsSync(caleToken)).toBe(false);
   });
 });
 

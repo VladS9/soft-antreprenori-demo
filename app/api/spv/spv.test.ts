@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { FacturaExtrasa } from '../../../lib/types';
-import { citesteFacturi, salveazaFactura } from '../../../lib/server/facturi-stocate';
+import { actualizeazaSpv, citesteFacturi, salveazaFactura } from '../../../lib/server/facturi-stocate';
 import { GET as configGET } from './config/route';
 import { GET as autorizeazaGET } from './autorizeaza/route';
 import { GET as callbackGET } from './callback/route';
@@ -35,6 +35,14 @@ const RASPUNS_UPLOAD_OK =
 const RASPUNS_STARE_OK =
   '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
   '<header xmlns="mfp:anaf:dgti:efactura:stareMesajFactura:v1" stare="ok" id_descarcare="3008662942"/>';
+
+const RASPUNS_STARE_NOK =
+  '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<header xmlns="mfp:anaf:dgti:efactura:stareMesajFactura:v1" stare="nok"/>';
+
+const RASPUNS_STARE_PRELUCRARE =
+  '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<header xmlns="mfp:anaf:dgti:efactura:stareMesajFactura:v1" stare="in prelucrare"/>';
 
 function raspunsXml(body: string, status = 200): Response {
   return new Response(body, { status, headers: { 'Content-Type': 'application/xml' } });
@@ -95,10 +103,12 @@ describe('GET /api/spv/config', () => {
 });
 
 describe('GET /api/spv/autorizeaza', () => {
-  it('redirecționează spre ANAF cu parametrii OAuth', async () => {
+  it('redirecționează spre ANAF cu parametrii OAuth și setează cookie state anti-CSRF', async () => {
     const raspuns = await autorizeazaGET();
     expect(raspuns.status).toBe(307);
     expect(raspuns.headers.get('Location')).toContain('logincert.anaf.ro/anaf-oauth2/v1/authorize');
+    expect(raspuns.headers.get('Location')).toContain('state=');
+    expect(raspuns.headers.get('Set-Cookie')).toContain('spv_state=');
   });
 
   it('neconfigurat → 503 cu trimitere la ghid', async () => {
@@ -110,7 +120,7 @@ describe('GET /api/spv/autorizeaza', () => {
 });
 
 describe('GET /api/spv/callback', () => {
-  it('cod valid → salvează tokenul și redirecționează cu spv=conectat', async () => {
+  it('cod valid + state potrivit → salvează tokenul și redirecționează cu spv=conectat', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () =>
@@ -120,7 +130,11 @@ describe('GET /api/spv/callback', () => {
         }),
       ),
     );
-    const raspuns = await callbackGET(new Request('http://localhost:3000/api/spv/callback?code=cod-123'));
+    const raspuns = await callbackGET(
+      new Request('http://localhost:3000/api/spv/callback?code=cod-123&state=stare-abc', {
+        headers: { Cookie: 'spv_state=stare-abc' },
+      }),
+    );
     expect(raspuns.status).toBe(307);
     expect(raspuns.headers.get('Location')).toContain('/cash-flow?spv=conectat');
   });
@@ -128,6 +142,25 @@ describe('GET /api/spv/callback', () => {
   it('fără cod → redirecționează cu spv=eroare', async () => {
     const raspuns = await callbackGET(new Request('http://localhost:3000/api/spv/callback'));
     expect(raspuns.headers.get('Location')).toContain('/cash-flow?spv=eroare');
+  });
+
+  it('state lipsă sau nepotrivit → redirecționează cu spv=eroare, fără apel la ANAF', async () => {
+    const fetchFals = vi.fn();
+    vi.stubGlobal('fetch', fetchFals);
+
+    const raspunsNepotrivit = await callbackGET(
+      new Request('http://localhost:3000/api/spv/callback?code=cod-123&state=stare-gresita', {
+        headers: { Cookie: 'spv_state=stare-buna' },
+      }),
+    );
+    expect(raspunsNepotrivit.headers.get('Location')).toContain('/cash-flow?spv=eroare');
+
+    const raspunsLipsa = await callbackGET(
+      new Request('http://localhost:3000/api/spv/callback?code=cod-123'),
+    );
+    expect(raspunsLipsa.headers.get('Location')).toContain('/cash-flow?spv=eroare');
+
+    expect(fetchFals).not.toHaveBeenCalled();
   });
 });
 
@@ -175,6 +208,20 @@ describe('POST /api/spv/trimite', () => {
     expect((await trimitePOST(cerereJson('http://test/api/spv/trimite', { id: 'nu-exista' }))).status).toBe(404);
     expect((await trimitePOST(cerereJson('http://test/api/spv/trimite', { gresit: 1 }))).status).toBe(400);
   });
+
+  it('factură deja trimisă → 409, fără apel la ANAF', async () => {
+    autorizeaza();
+    const emisa = salveazaFactura(facturaTest);
+    actualizeazaSpv(emisa.id, { stare: 'trimisa', idIncarcare: '123', mesaj: null });
+    const fetchFals = vi.fn();
+    vi.stubGlobal('fetch', fetchFals);
+
+    const raspuns = await trimitePOST(cerereJson('http://test/api/spv/trimite', { id: emisa.id }));
+
+    expect(raspuns.status).toBe(409);
+    expect((await raspuns.json()).eroare).toContain('deja trimisă');
+    expect(fetchFals).not.toHaveBeenCalled();
+  });
 });
 
 describe('GET /api/spv/stare', () => {
@@ -200,5 +247,36 @@ describe('GET /api/spv/stare', () => {
   it('fără id → 400; id inexistent → 404', async () => {
     expect((await stareGET(new Request('http://test/api/spv/stare'))).status).toBe(400);
     expect((await stareGET(new Request('http://test/api/spv/stare?id=nu-exista'))).status).toBe(404);
+  });
+
+  it('neconfigurat → 503', async () => {
+    delete process.env.ANAF_CLIENT_ID;
+    const raspuns = await stareGET(new Request('http://test/api/spv/stare?id=x'));
+    expect(raspuns.status).toBe(503);
+  });
+
+  it('nok → starea eroare cu mesaj de respingere', async () => {
+    autorizeaza();
+    const emisa = salveazaFactura(facturaTest);
+    vi.stubGlobal('fetch', vi.fn(async () => raspunsXml(RASPUNS_UPLOAD_OK)));
+    await trimitePOST(cerereJson('http://test/api/spv/trimite', { id: emisa.id }));
+    vi.stubGlobal('fetch', vi.fn(async () => raspunsXml(RASPUNS_STARE_NOK)));
+
+    const raspuns = await stareGET(new Request(`http://test/api/spv/stare?id=${emisa.id}`));
+
+    expect((await raspuns.json()).factura.spv.stare).toBe('eroare');
+    expect(citesteFacturi()[0].spv.mesaj).toContain('Respinsă');
+  });
+
+  it('in prelucrare → starea rămâne in_curs', async () => {
+    autorizeaza();
+    const emisa = salveazaFactura(facturaTest);
+    vi.stubGlobal('fetch', vi.fn(async () => raspunsXml(RASPUNS_UPLOAD_OK)));
+    await trimitePOST(cerereJson('http://test/api/spv/trimite', { id: emisa.id }));
+    vi.stubGlobal('fetch', vi.fn(async () => raspunsXml(RASPUNS_STARE_PRELUCRARE)));
+
+    const raspuns = await stareGET(new Request(`http://test/api/spv/stare?id=${emisa.id}`));
+
+    expect((await raspuns.json()).factura.spv.stare).toBe('in_curs');
   });
 });

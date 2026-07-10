@@ -37,6 +37,9 @@ export async function POST(cerere: Request): Promise<Response> {
   if (!factura) {
     return NextResponse.json({ eroare: `Nu există factură cu id-ul ${parsat.data.id}` }, { status: 404 });
   }
+  if (factura.spv.stare === 'trimisa') {
+    return NextResponse.json({ eroare: 'Factura e deja trimisă și acceptată în SPV.' }, { status: 409 });
+  }
 
   try {
     const idIncarcare = await trimiteFactura(genereazaEFacturaXml(factura), factura.furnizor.cui);
