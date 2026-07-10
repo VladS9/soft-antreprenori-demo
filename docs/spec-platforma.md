@@ -47,7 +47,9 @@ merită reparat și acolo (cod duplicat, decizie asumată la 2026-07-09).
    trimitere + verificare stare, coloană SPV pe cash-flow. Activare prin
    env când există certificatul + aplicația OAuth — pașii în
    docs/ghid-spv.md; validarea pe mediul de test ANAF e blocată pe acte.
-6. **Stocuri** — ultimul; piață separată, competiție matură.
+6. ✅ **Stocuri** (făcut 2026-07-10): catalog cu nume unice, mișcări cu
+   istoric, stoc derivat, scădere automată la emitere, alerte sub prag,
+   pagina /stocuri. Amânate: poze, barcode, notificări.
 
 ## Concurență (verificat 2026-07-09)
 
