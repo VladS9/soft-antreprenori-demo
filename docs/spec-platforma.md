@@ -42,7 +42,8 @@ merită reparat și acolo (cod duplicat, decizie asumată la 2026-07-09).
    Diferențiatorul real față de SmartBill/Oblio/FGO.
 4. ✅ **Pachetul lunar pentru contabil** (făcut 2026-07-10): ZIP cu XML
    Saga + registrul de casă (Excel), buton pe /cash-flow. Formatul Saga
-   rămâne de validat într-o instalare reală.
+   VALIDAT pe instalare reală (Saga C 3.0.604, 2026-07-10): import complet
+   în Ieșiri — linii multiple, zecimale, cote 21/11, diacritice.
 5. ✅ **SPV automat** (cod făcut 2026-07-10): OAuth ANAF cu anti-CSRF,
    trimitere + verificare stare, coloană SPV pe cash-flow. Activare prin
    env când există certificatul + aplicația OAuth — pașii în

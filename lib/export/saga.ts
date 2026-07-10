@@ -4,11 +4,14 @@ import type { FacturaExtrasa } from '../types';
  * Generează XML în formatul de import Saga (Fișier → Import date → Facturi XML).
  * Structura: <Facturi><Factura><Antet>…</Antet><Detalii><Continut><Linie>…
  * Datele calendaristice sunt în format zz.ll.aaaa, cum așteaptă Saga.
- * Structura și numele elementelor confirmate cu manualul oficial Saga C
- * (manual.sagasoft.ro, „Import date", verificat 2026-07-10): ierarhia
- * Facturi>Factura>Antet+Detalii>Continut>Linie și toate tag-urile de aici
- * apar în lista oficială; direcția Ieșiri e dată de FurnizorCIF = CIF-ul
- * firmei. Rămâne de făcut un import de probă într-o instalare reală.
+ * VERIFICAT PE INSTALARE REALĂ (Saga C 3.0.604, 2026-07-10): importul din
+ * Diverse → Import date intră în Ieșiri (FurnizorCIF = CIF-ul firmei),
+ * cu linii multiple, cantități zecimale, cotele 21% și 11%, totaluri
+ * corecte. Numele fișierului TREBUIE să fie F_<cif>_<nr>_<data>.xml —
+ * scanner-ul de import ignoră alte nume. Contul contabil (704/707) e
+ * completat de contabil la primul import al unui articol (decizie a lui);
+ * Saga îl reține în nomenclator. Diacriticele se convertesc la sedilă
+ * (vezi sedila()) — FoxPro e pe Windows-1250.
  */
 
 // Saga (FoxPro, Windows-1250) nu cunoaște Ș/Ț „cu virgulă" (U+0218–021B) —
