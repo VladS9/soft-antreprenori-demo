@@ -117,6 +117,20 @@ describe('salveazaFactura', () => {
     writeFileSync(cale, JSON.stringify(brut), 'utf-8');
     expect(citesteFacturi()[0]).toEqual({ ...emisa, produseLinii: null });
   });
+
+  it('fără judetClient → null; cu judetClient → salvat', () => {
+    expect(salveazaFactura(facturaTest).judetClient).toBeNull();
+    salveazaFactura(facturaTest, null, null, 'AB');
+    expect(citesteFacturi()[1].judetClient).toBe('AB');
+  });
+
+  it('facturi vechi fără câmpul judetClient se citesc cu null', () => {
+    const emisa = salveazaFactura(facturaTest);
+    const brut = JSON.parse(readFileSync(cale, 'utf-8'));
+    delete brut[0].judetClient;
+    writeFileSync(cale, JSON.stringify(brut), 'utf-8');
+    expect(citesteFacturi()[0]).toEqual({ ...emisa, judetClient: null });
+  });
 });
 
 describe('marcheazaIncasata', () => {

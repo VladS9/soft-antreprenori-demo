@@ -22,6 +22,7 @@ function factura(schimbari: Partial<FacturaEmisa>): FacturaEmisa {
     incredereScazuta: [],
     spv: { stare: 'netrimisa' as const, idIncarcare: null, mesaj: null },
     produseLinii: null,
+    judetClient: null,
     ...schimbari,
   };
 }

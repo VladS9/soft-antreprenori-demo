@@ -43,6 +43,7 @@ export const FacturaEmisaSchema = FacturaExtrasaSchema.extend({
   proiect: z.string().nullable().default(null),
   spv: SpvSchema.default(() => ({ stare: 'netrimisa' as const, idIncarcare: null, mesaj: null })),
   produseLinii: z.array(z.string().nullable()).nullable().default(null),
+  judetClient: z.string().nullable().default(null),
 });
 
 export type LinieFactura = z.infer<typeof LinieFacturaSchema>;
