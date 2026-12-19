@@ -126,6 +126,32 @@ describe('GET /api/pachet-contabil', () => {
     expect(xmlIntrare).toContain('DED 778');
   });
 
+  it('CUI sau dată cu căi în XML-ul primit → nume de fișier fără separatori', async () => {
+    const cheltuiala = salveazaCheltuiala({
+      proiect: 'Amenajare',
+      descriere: 'Gresie',
+      furnizor: null,
+      suma: 40,
+      data: '2026-06-22',
+      areXml: true,
+    });
+    salveazaXmlPrimit(
+      cheltuiala.id,
+      genereazaEFacturaXml({
+        ...facturaPrimita,
+        furnizor: { nume: 'X', cui: 'x/../../evadat' },
+        dataEmitere: '2026-06-../../22',
+      }),
+    );
+
+    const raspuns = await GET(cerere('?luna=2026-06'));
+    expect(raspuns.status).toBe(200);
+    const zip = await JSZip.loadAsync(await raspuns.arrayBuffer());
+    const nume = Object.keys(zip.files);
+    expect(nume).toHaveLength(2);
+    expect(nume.filter((n) => /[\\/]/.test(n))).toEqual([]);
+  });
+
   it('cheltuială cu areXml dar fără fișier pe disc → omisă, pachetul se generează', async () => {
     salveazaCheltuiala({
       proiect: 'Amenajare',

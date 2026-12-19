@@ -7,7 +7,12 @@ import { citesteProduse } from '../../../lib/server/produse-stocate';
 import { salveazaMiscare } from '../../../lib/server/miscari-stocate';
 
 const BodySchema = z.object({
-  factura: FacturaExtrasaSchema,
+  // mai strict decât schema de stocare: facturile vechi trebuie să rămână citibile
+  factura: FacturaExtrasaSchema.extend({
+    dataEmitere: z.iso.date(),
+    dataScadenta: z.iso.date().nullable(),
+    moneda: z.string().regex(/^[A-Z]{3}$/),
+  }),
   proiect: z.string().nullable().optional(),
   produseLinii: z.array(z.string().nullable()).optional(),
   judetClient: z

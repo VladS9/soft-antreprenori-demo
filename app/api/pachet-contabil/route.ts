@@ -18,7 +18,8 @@ const LunaSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
 function numeFisierSaga(f: FacturaExtrasa): string {
   const cif = f.furnizor.cui.trim().replace(/^ro/i, '');
   const numar = `${f.serie ? `${f.serie}-` : ''}${f.numar}`.replace(/[^\p{L}\p{N}-]/gu, '-');
-  return `F_${cif}_${numar}_${dataSaga(f.dataEmitere)}.xml`;
+  // CUI-ul și data pot veni din XML-ul unui furnizor: fără separatori de cale în ZIP
+  return `F_${cif}_${numar}_${dataSaga(f.dataEmitere)}.xml`.replace(/[^\p{L}\p{N}._-]/gu, '-');
 }
 
 export async function GET(cerere: Request): Promise<Response> {

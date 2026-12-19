@@ -65,6 +65,18 @@ describe('POST /api/emite', () => {
     expect(raspuns.status).toBe(400);
   });
 
+  it.each([
+    ['dataEmitere', '2026-07-09</cbc:IssueDate><x/>'],
+    ['dataEmitere', '09.07.2026'],
+    ['dataScadenta', 'mâine'],
+    ['moneda', 'RON"><y/>'],
+    ['moneda', 'lei'],
+  ])('%s invalid (%s) → 400 și nimic salvat', async (camp, valoare) => {
+    const raspuns = await POST(cerere({ factura: { ...factura, [camp]: valoare } }));
+    expect(raspuns.status).toBe(400);
+    expect(existsSync(cale)).toBe(false);
+  });
+
   it('salvează factura la emitere', async () => {
     await POST(cerere({ factura }));
     const salvate = JSON.parse(readFileSync(cale, 'utf-8'));

@@ -66,7 +66,9 @@ e-Factura fără pierderi.
 
 ## Limite cunoscute
 
-- Fără autentificare: aplicația e gândită pentru rulare locală, un singur utilizator
+- Fără autentificare: aplicația e gândită pentru rulare locală, un singur utilizator.
+  De aceea serverul ascultă doar pe `127.0.0.1`, iar API-ul respinge cererile
+  care modifică date venite de pe alte site-uri (`proxy.ts`)
 - Datele stau în fișiere JSON locale (`date/`), nu într-o bază de date
 - Trimiterea în SPV e acoperită de teste automate, dar nevalidată pe mediul ANAF
   (cere certificat digital)

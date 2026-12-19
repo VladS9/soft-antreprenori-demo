@@ -42,6 +42,16 @@ describe('genereazaEFacturaXml', () => {
     expect(citita.moneda).toBe('RON');
   });
 
+  it('datele și moneda sunt scăpate — nu pot introduce elemente în XML', () => {
+    const xml = genereazaEFacturaXml({
+      ...FACTURA,
+      dataEmitere: '2026-07-09<rau/>',
+      dataScadenta: '2026-08-08<rau/>',
+      moneda: 'RON"><rau/>',
+    });
+    expect(xml).not.toContain('<rau/>');
+  });
+
   it('conține elementele CIUS-RO obligatorii', () => {
     const xml = genereazaEFacturaXml(FACTURA);
     expect(xml).toContain('CustomizationID');

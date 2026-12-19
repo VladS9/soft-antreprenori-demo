@@ -27,7 +27,7 @@ function parte(eticheta: string, nume: string, cui: string): string {
 }
 
 export function genereazaEFacturaXml(f: FacturaExtrasa): string {
-  const moneda = f.moneda || 'RON';
+  const moneda = esc(f.moneda || 'RON');
   const id = f.serie ? `${f.serie} ${f.numar}` : f.numar;
 
   const subtotaluri = f.totaluriPerCota
@@ -60,8 +60,8 @@ export function genereazaEFacturaXml(f: FacturaExtrasa): string {
   xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
   <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:efactura.mfinante.ro:CIUS-RO:1.0.1</cbc:CustomizationID>
   <cbc:ID>${esc(id)}</cbc:ID>
-  <cbc:IssueDate>${f.dataEmitere}</cbc:IssueDate>
-  ${f.dataScadenta ? `<cbc:DueDate>${f.dataScadenta}</cbc:DueDate>` : ''}
+  <cbc:IssueDate>${esc(f.dataEmitere)}</cbc:IssueDate>
+  ${f.dataScadenta ? `<cbc:DueDate>${esc(f.dataScadenta)}</cbc:DueDate>` : ''}
   <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>
   <cbc:DocumentCurrencyCode>${moneda}</cbc:DocumentCurrencyCode>
   ${parte('Supplier', f.furnizor.nume, f.furnizor.cui)}
