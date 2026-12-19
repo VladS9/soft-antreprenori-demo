@@ -72,6 +72,29 @@ button {
   font: inherit;
 }
 
+/* Butoanele fără clasă proprie: contur verde discret, ca „Completează de la ANAF". */
+button:not([class]) {
+  border: 1px solid var(--verde-registru);
+  background: transparent;
+  color: var(--verde-registru);
+  border-radius: 6px;
+  padding: 0.25rem 0.7rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+button:not([class]):hover:not(:disabled) {
+  background: var(--verde-pal);
+}
+
+button:not([class]):disabled {
+  border-color: var(--linie-tare);
+  color: var(--cerneala-slaba);
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
 :focus-visible {
   outline: 2px solid var(--verde-registru);
   outline-offset: 2px;
