@@ -9,6 +9,22 @@ Emitere facturi cu e-Factura, fără birocrație. Produsul-frate al aplicației
 „Automatizare facturi" (unealta contabilului) — împart același motor de
 validare, model de facturi și integrare ANAF.
 
+## Capturi
+
+Firmele, CUI-urile și sumele din imagini sunt fictive.
+
+**Emitere factură**
+![Formular de emitere cu furnizor, client, linii și total calculat](docs/capturi/facturare.png)
+
+**Cash-flow**
+![Total emis, încasat și de încasat, grafic pe luni și lista facturilor](docs/capturi/cash-flow.png)
+
+**Profitabilitate pe proiecte**
+![Venituri, cheltuieli, profit și marjă pentru trei proiecte](docs/capturi/proiecte.png)
+
+**Stocuri**
+![Catalog de produse cu stoc curent și alertă sub prag](docs/capturi/stocuri.png)
+
 ## Ce face acum (MVP)
 
 - Formular de emitere: firma ta (salvată în browser), client, linii, cote TVA 21/11/0
