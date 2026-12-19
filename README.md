@@ -1,5 +1,10 @@
 # Soft pentru antreprenori
 
+> **Proiect demonstrativ (portofoliu).** Rulează local, cu date introduse de
+> tine. Nu e pregătit pentru producție — vezi „Limite cunoscute".
+
+**Tehnologii:** Next.js 16, React 19, TypeScript, Zod, Vitest.
+
 Emitere facturi cu e-Factura, fără birocrație. Produsul-frate al aplicației
 „Automatizare facturi" (unealta contabilului) — împart același motor de
 validare, model de facturi și integrare ANAF.
@@ -43,4 +48,14 @@ npx vitest run
 Include testul de rotund complet: XML-ul generat e citit înapoi de parserul
 e-Factura fără pierderi.
 
+## Limite cunoscute
+
+- Fără autentificare: aplicația e gândită pentru rulare locală, un singur utilizator
+- Datele stau în fișiere JSON locale (`date/`), nu într-o bază de date
+- Trimiterea în SPV e acoperită de teste automate, dar nevalidată pe mediul ANAF
+  (cere certificat digital)
+
 ## Urmează (din spec)
+
+- Open Banking pentru soldul disponibil
+- Poze de produse, scanare de coduri de bare, notificări de stoc
